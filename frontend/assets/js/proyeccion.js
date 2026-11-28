@@ -263,6 +263,11 @@ const proyeccion = (() => {
   }
   let mesFormula;
   let observadorGrafico;
+  let ventasPorMes = null;
+  let estadoVentas = 'cargando';
+  let solicitudVentas = 0;
+  let mesComparacion = 0;
+  let cantidadVentasAnio = 0;
   document.getElementById('proy-mes-formula').addEventListener('change', event => {
     mesFormula = event.target.value;
     renderizarFormula(calcular(plan));
@@ -537,7 +542,10 @@ const proyeccion = (() => {
       <h3>Meta de ventas por mes</h3>
       <p class="proy-chart-sub">Evolución de la meta mensual de ventas.</p>
       <div class="proy-linea-contenedor"><canvas id="proy-grafico-linea" role="img" aria-label="${esc(resumen)}"></canvas></div>
-    </figure>`;
+    </figure><section class="proy-panel proy-comparacion" aria-labelledby="proy-comparacion-titulo">
+      <div class="proy-comparacion-cabecera"><div><h3 id="proy-comparacion-titulo">Ventas estimadas vs. facturadas</h3><p class="proy-chart-sub">Compara la meta del mes con lo que vendiste.</p></div><div class="proy-comparacion-leyenda"><span class="meta">Meta estimada</span><span class="real">Facturado</span></div></div>
+      <div id="proy-comparacion-contenido"></div>
+    </section>`;
     const canvas = document.getElementById('proy-grafico-linea');
     function dibujar() {
       if (!canvas.isConnected) return;
@@ -586,6 +594,81 @@ const proyeccion = (() => {
     observadorGrafico = new ResizeObserver(dibujar);
     observadorGrafico.observe(canvas);
     dibujar();
+    renderizarComparacion(filas);
+  }
+
+  function renderizarComparacion(filas) {
+    const contenedor = document.getElementById('proy-comparacion-contenido');
+    if (!contenedor) return;
+    if (estadoVentas === 'cargando') {
+      contenedor.innerHTML = '<p class="proy-comparacion-aviso">Cargando ventas registradas...</p>';
+      return;
+    }
+    if (estadoVentas === 'error') {
+      contenedor.innerHTML = '<div class="proy-comparacion-aviso error">No se pudieron cargar las ventas. <button type="button" data-proy-reintentar-ventas>Reintentar</button></div>';
+      return;
+    }
+    const maximo = Math.max(1, ...filas.map((fila, i) => Math.max(fila.meta, ventasPorMes[i] || 0)));
+    const sinVentas = cantidadVentasAnio === 0;
+    const etiquetas = [1, .75, .5, .25, 0].map(proporcion => `<span>${formatCOP(maximo * proporcion)}</span>`).join('');
+    const meses = filas.map((fila, i) => {
+      const real = ventasPorMes[i] || 0;
+      const nombre = new Intl.DateTimeFormat('es-CO', { month: 'short', timeZone: 'UTC' }).format(new Date(fila.mes + '-01T00:00:00Z'));
+      return `<button type="button" class="proy-comparacion-mes" data-proy-comparar="${i}" aria-pressed="${i === mesComparacion}" aria-label="${esc(nombre)}: meta ${formatCOP(fila.meta)}, facturado ${formatCOP(real)}"><span class="proy-comparacion-barras"><span class="proy-barra-meta" style="height:${Math.max(0, fila.meta / maximo * 100)}%"></span><span class="proy-barra-real" style="height:${Math.max(0, real / maximo * 100)}%"></span></span><span class="proy-comparacion-nombre">${esc(nombre)}</span></button>`;
+    }).join('');
+    contenedor.innerHTML = `${sinVentas ? '<p class="proy-comparacion-aviso">Aún no hay ventas registradas para este año.</p>' : ''}<p class="proy-comparacion-ayuda">Toca un mes para ver los valores. En celular, desliza el gráfico hacia los lados.</p><div class="proy-comparacion-scroll" tabindex="0" aria-label="Gráfico de comparación mensual"><div class="proy-comparacion-plot"><div class="proy-comparacion-eje" aria-hidden="true">${etiquetas}</div><div class="proy-comparacion-meses">${meses}</div></div></div><div id="proy-comparacion-detalle" class="proy-comparacion-detalle" aria-live="polite"></div><p class="proy-comparacion-nota">Las ventas registradas incluyen ventas a crédito y contra entrega, igual que el total de Ventas.</p>`;
+    actualizarDetalleComparacion(filas);
+  }
+
+  function actualizarDetalleComparacion(filas = calcular(plan)) {
+    const detalle = document.getElementById('proy-comparacion-detalle');
+    if (!detalle || !ventasPorMes) return;
+    const fila = filas[mesComparacion];
+    if (!fila) return;
+    const real = ventasPorMes[mesComparacion] || 0;
+    const diferencia = real - fila.meta;
+    const nombre = new Intl.DateTimeFormat('es-CO', { month: 'long', timeZone: 'UTC' }).format(new Date(fila.mes + '-01T00:00:00Z'));
+    detalle.innerHTML = `<strong>${esc(nombre)}</strong><span>Meta <b>${formatCOP(fila.meta)}</b></span><span>Facturado <b>${formatCOP(real)}</b></span><span>${diferencia === 0 ? 'Diferencia' : diferencia > 0 ? 'Por encima' : 'Falta para la meta'} <b>${formatCOP(Math.abs(diferencia))}</b></span>`;
+    document.querySelectorAll('[data-proy-comparar]').forEach(boton => boton.setAttribute('aria-pressed', String(Number(boton.dataset.proyComparar) === mesComparacion)));
+  }
+
+  async function cargarVentasReales(anio) {
+    const solicitud = ++solicitudVentas;
+    estadoVentas = 'cargando';
+    ventasPorMes = null;
+    cantidadVentasAnio = 0;
+    if (plan && plan.inicio.startsWith(String(anio))) renderizarComparacion(calcular(plan));
+    try {
+      const sumas = Array(12).fill(0);
+      const tamano = 500;
+      let desde = 0;
+      let lote;
+      let cantidad = 0;
+      do {
+        const { data, error } = await sb.from('ventas').select('id,fecha,total')
+          .gte('fecha', `${anio}-01-01`).lt('fecha', `${anio + 1}-01-01`)
+          .order('id').range(desde, desde + tamano - 1);
+        if (error) throw error;
+        lote = data || [];
+        cantidad += lote.length;
+        for (const venta of lote) {
+          const fecha = String(venta.fecha || '');
+          const mes = /^\d{4}-(0[1-9]|1[0-2])-\d{2}/.test(fecha) && fecha.startsWith(String(anio)) ? Number(fecha.slice(5, 7)) : 0;
+          const total = Number(venta.total);
+          if (Number.isInteger(mes) && mes >= 1 && mes <= 12 && Number.isFinite(total)) sumas[mes - 1] += total;
+        }
+        desde += lote.length;
+      } while (lote.length === tamano);
+      if (solicitud !== solicitudVentas || !plan || !plan.inicio.startsWith(String(anio))) return;
+      ventasPorMes = sumas;
+      cantidadVentasAnio = cantidad;
+      estadoVentas = 'listo';
+    } catch {
+      if (solicitud !== solicitudVentas || !plan || !plan.inicio.startsWith(String(anio))) return;
+      ventasPorMes = null;
+      estadoVentas = 'error';
+    }
+    renderizarComparacion(calcular(plan));
   }
 
   function crearIntervalo(tipo, inicio, fin) {
@@ -846,6 +929,17 @@ const proyeccion = (() => {
 
   vista.addEventListener('click', event => {
     if (!plan) return;
+    const reintentarVentas = event.target.closest('[data-proy-reintentar-ventas]');
+    if (reintentarVentas) {
+      cargarVentasReales(Number(plan.inicio.slice(0, 4)));
+      return;
+    }
+    const compararMes = event.target.closest('[data-proy-comparar]');
+    if (compararMes && ventasPorMes) {
+      mesComparacion = Number(compararMes.dataset.proyComparar);
+      actualizarDetalleComparacion();
+      return;
+    }
     const ojo = event.target.closest('[data-mes-detalle]');
     if (ojo) {
       const mes = ojo.dataset.mesDetalle;
@@ -912,6 +1006,11 @@ const proyeccion = (() => {
       return;
     }
     const carga = ++numeroCarga;
+    ++solicitudVentas;
+    ventasPorMes = null;
+    estadoVentas = 'cargando';
+    cantidadVentasAnio = 0;
+    mesComparacion = 0;
     const usuario = usuarioActual;
     clave = 'atenas_proyeccion_' + usuarioActual + '_' + anio;
     pendienteSeleccionado = null;
@@ -969,6 +1068,7 @@ const proyeccion = (() => {
     document.getElementById('proy-anio-titulo').textContent = String(anio);
     renderizarEdicion();
     renderizarResultados();
+    cargarVentasReales(anio);
   }
 
   const selectorAnio = document.getElementById('proy-anio');

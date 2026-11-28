@@ -39,6 +39,7 @@ const contenido = (() => {
   let modificado = false;
   let confirmarEliminar = false;
   let arrastre = null;
+  let arrastreKanban = null;
 
   function aviso(mensaje, reintentar = false) {
     alerta.hidden = !mensaje;
@@ -63,7 +64,7 @@ const contenido = (() => {
     document.getElementById('cont-eliminar').disabled = valor;
   }
   function ordenarPublicaciones(redActual = red) {
-    const disponibles = publicaciones.filter(item => item.redes?.includes(redActual));
+    const disponibles = publicaciones.filter(item => item.redes?.includes(redActual) && item.estado !== 'publicado');
     const orden = perfiles[redActual].orden || [];
     const posiciones = new Map(orden.map((id, i) => [id, i]));
     return disponibles.slice().sort((a, b) => {
@@ -87,32 +88,34 @@ const contenido = (() => {
     const texto = buscar.value.trim().toLocaleLowerCase('es');
     const visibles = entradas.filter(item => (!filtro || item.estado === filtro) &&
       (!texto || [item.titulo, item.marca, item.hook, item.guion].some(valor => String(valor || '').toLocaleLowerCase('es').includes(texto))));
-    const secciones = estados.map(([id, nombre]) => {
+    const gruposVisibles = filtro ? estados.filter(([id]) => id === filtro) : estados.filter(([id]) => id !== 'publicado');
+    const secciones = gruposVisibles.map(([id, nombre]) => {
       const grupo = visibles.filter(item => item.estado === id);
-      if (!grupo.length) return '';
       const tarjetas = grupo.map(item => {
         const url = portadas.get(item.portada_path);
         const icono = item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶';
         const detalle = [item.hook, item.guion, item.llamada_accion, item.fecha, item.portada_path].filter(Boolean).length;
         const medio = url ? (item.portada_tipo === 'video' ? `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(url)}" alt="">`) : icono;
-        return `<button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong><small>${esc(item.hook || 'Agrega el hook y los detalles cuando quieras')}</small><span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span></span><span class="cont-fila-fecha"><b>${esc(fechaBonita(item.fecha))}</b><small>${detalle}/5 detalles</small></span></button>`;
+        const opciones = estados.map(([valor, etiqueta]) => `<option value="${valor}" ${item.estado === valor ? 'selected' : ''}>${esc(etiqueta)}</option>`).join('');
+        return `<article class="cont-kanban-tarjeta" draggable="true" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong><small>${esc(item.hook || 'Agrega el hook y los detalles cuando quieras')}</small><span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label></article>`;
       }).join('');
-      return `<div class="cont-grupo ${id}"><div class="cont-grupo-titulo">${esc(nombre)} · ${grupo.length}</div>${tarjetas}</div>`;
+      const vacio = texto ? 'Sin resultados en esta etapa.' : id === 'publicado' ? 'Aún no hay contenido publicado.' : 'Aún no hay contenido en esta etapa.';
+      return `<section class="cont-grupo cont-kanban-columna ${id}" data-cont-columna="${id}" aria-label="${esc(nombre)}"><div class="cont-grupo-titulo"><span>${esc(nombre)}</span><b>${grupo.length}</b></div><div class="cont-kanban-tarjetas">${tarjetas || `<p class="cont-kanban-vacio">${vacio}</p>`}</div></section>`;
     }).join('');
-    document.getElementById('cont-lista').innerHTML = secciones || `<div class="cont-vacio">${texto ? 'No encontramos contenido con esa búsqueda.' : filtro ? 'No hay publicaciones en este estado.' : 'Aún no hay ideas para esta red. Pulsa + Idea para crear la primera.'}</div>`;
+    document.getElementById('cont-lista').innerHTML = `<div class="cont-kanban ${filtro ? 'cont-kanban-filtrado' : ''}">${secciones}</div>`;
     document.getElementById('cont-telefono').classList.toggle('tiktok', red === 'tiktok');
     document.getElementById('cont-telefono').classList.toggle('instagram', red === 'instagram');
     document.getElementById('cont-tiktok-datos').hidden = red !== 'tiktok';
     document.getElementById('cont-perfil-tabs').innerHTML = red === 'tiktok' ? '<span>▦ VIDEOS</span><span>♡ ME GUSTA</span>' : '<span>▦ PUBLICACIONES</span><span>▶ REELS</span>';
     const nombre = perfiles[red].nombre.trim();
     document.getElementById('cont-perfil-nombre').textContent = nombre ? '@' + nombre.replace(/^@+/, '') : `Tu perfil de ${redes[red]}`;
-    document.getElementById('cont-perfil-cantidad').textContent = `${entradas.length} ${entradas.length === 1 ? 'publicación planificada' : 'publicaciones planificadas'}`;
     const ordenadas = ordenarPublicaciones();
+    document.getElementById('cont-perfil-cantidad').textContent = `${ordenadas.length} ${ordenadas.length === 1 ? 'publicación planificada' : 'publicaciones planificadas'}`;
     document.getElementById('cont-cuadricula').innerHTML = ordenadas.length ? ordenadas.map((item, indice) => {
       const url = portadas.get(item.portada_path);
       const medio = url ? (item.portada_tipo === 'video' ? `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(url)}" alt="">`) : `<span>${esc(item.titulo)}</span>`;
       return `<article class="cont-cuadro ${esc(item.formato)}" data-cont-cuadro="${esc(item.id)}"><button type="button" class="cont-cuadro-abrir" data-cont-editar="${esc(item.id)}" aria-label="Abrir ${esc(item.titulo)}">${medio}<b class="cont-cuadro-tipo">${item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶'}</b>${item.fecha ? `<small>${esc(fechaBonita(item.fecha))}</small>` : ''}</button><div class="cont-orden-controles"><button type="button" data-cont-mover="-1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} antes" ${indice === 0 ? 'disabled' : ''}>‹</button><button type="button" class="cont-agarrar" data-cont-agarrar="${esc(item.id)}" aria-label="Arrastrar ${esc(item.titulo)}" title="Arrastrar para ordenar">⠿</button><button type="button" data-cont-mover="1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} después" ${indice === ordenadas.length - 1 ? 'disabled' : ''}>›</button></div></article>`;
-    }).join('') : '<p class="cont-cuadricula-vacia">Tus ideas aparecerán aquí.</p>';
+    }).join('') : '<p class="cont-cuadricula-vacia">Aquí verás las publicaciones que aún estás preparando.</p>';
   }
   async function cargarPortadas(items) {
     const rutas = [...new Set(items.map(item => item.portada_path).filter(Boolean))];
@@ -355,6 +358,58 @@ const contenido = (() => {
     catch (error) { aviso('No se pudo guardar el orden. Inténtalo de nuevo.'); }
     finally { ponerOcupado(false); }
   }
+  async function cambiarEstado(id, estado) {
+    const item = publicaciones.find(publicacion => publicacion.id === id);
+    if (!accesoValido() || !item || !estados.some(([valor]) => valor === estado)) { renderizar(); return; }
+    if (item.estado === estado) return;
+    ponerOcupado(true);
+    try {
+      const { data, error } = await sb.from('contenido_publicaciones')
+        .update({ estado, actualizado_en: new Date().toISOString() })
+        .eq('id', id).eq('usuario_id', usuario).select('*').single();
+      if (error || !data) throw error || new Error('No se pudo actualizar');
+      publicaciones = publicaciones.map(publicacion => publicacion.id === id ? data : publicacion);
+      aviso('');
+      renderizar();
+      showToast('✅ Estado actualizado');
+    } catch {
+      renderizar();
+      aviso('No se pudo cambiar el estado. Revisa la conexión e inténtalo de nuevo.');
+    } finally { ponerOcupado(false); }
+  }
+  vista.addEventListener('change', event => {
+    const selector = event.target.closest('[data-cont-cambiar-estado]');
+    if (selector) cambiarEstado(selector.dataset.contCambiarEstado, selector.value);
+  });
+  vista.addEventListener('dragstart', event => {
+    const tarjeta = event.target.closest('[data-cont-tarjeta]');
+    if (!tarjeta || !accesoValido()) return;
+    arrastreKanban = tarjeta.dataset.contTarjeta;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', arrastreKanban);
+    tarjeta.classList.add('cont-kanban-arrastrando');
+  });
+  vista.addEventListener('dragover', event => {
+    const columna = event.target.closest('[data-cont-columna]');
+    if (!columna || !arrastreKanban) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    vista.querySelectorAll('.cont-kanban-destino').forEach(el => el.classList.remove('cont-kanban-destino'));
+    columna.classList.add('cont-kanban-destino');
+  });
+  vista.addEventListener('drop', event => {
+    const columna = event.target.closest('[data-cont-columna]');
+    if (!columna || !arrastreKanban) return;
+    event.preventDefault();
+    const id = arrastreKanban;
+    arrastreKanban = null;
+    vista.querySelectorAll('.cont-kanban-destino').forEach(el => el.classList.remove('cont-kanban-destino'));
+    cambiarEstado(id, columna.dataset.contColumna);
+  });
+  vista.addEventListener('dragend', () => {
+    arrastreKanban = null;
+    vista.querySelectorAll('.cont-kanban-arrastrando,.cont-kanban-destino').forEach(el => el.classList.remove('cont-kanban-arrastrando', 'cont-kanban-destino'));
+  });
   vista.addEventListener('click', event => {
     const btnRed = event.target.closest('[data-cont-red]');
     if (btnRed && accesoValido()) { red = btnRed.dataset.contRed; filtro = null; formularioPerfil.hidden = true; renderizar(); return; }
