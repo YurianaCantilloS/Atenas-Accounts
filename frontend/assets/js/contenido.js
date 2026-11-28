@@ -18,6 +18,7 @@ const contenido = (() => {
     ['idea', 'Ideas'], ['desarrollo', 'En desarrollo'],
     ['listo', 'Listos para publicar'], ['publicado', 'Publicados']
   ];
+  const iconosEstado = { idea: 'star', desarrollo: 'pencil', listo: 'check', publicado: 'trend' };
   const formatos = { video: 'Video / reel', carrusel: 'Carrusel', foto: 'Foto' };
   const redes = { instagram: 'Instagram', tiktok: 'TikTok' };
   const vacioPerfil = () => ({ nombre: '', orden: [] });
@@ -81,7 +82,7 @@ const contenido = (() => {
     const entradas = publicaciones.filter(item => item.redes?.includes(red));
     document.getElementById('cont-estados').innerHTML = estados.map(([id, nombre]) => {
       const cantidad = entradas.filter(item => item.estado === id).length;
-      return `<button type="button" class="cont-estado ${id}" data-cont-filtro="${id}" aria-pressed="${filtro === id}"><span>${nombre}</span><strong>${cantidad}</strong><small>${filtro === id ? 'Mostrar todos' : 'Toca para filtrar'}</small></button>`;
+      return `<button type="button" class="cont-estado ${id}" data-cont-filtro="${id}" aria-pressed="${filtro === id}"><span class="cont-estado-top"><span class="cont-estado-titulo">${nombre}</span><span class="cont-estado-icono" aria-hidden="true">${ico(iconosEstado[id], 17)}</span></span><strong>${cantidad}</strong><small>${filtro === id ? 'Mostrar todos' : 'Ver contenido'} <span aria-hidden="true">›</span></small></button>`;
     }).join('');
     const texto = buscar.value.trim().toLocaleLowerCase('es');
     const visibles = entradas.filter(item => (!filtro || item.estado === filtro) &&
