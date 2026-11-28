@@ -6,7 +6,7 @@
 <title>Atenas Accounts</title>
 <link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=32">
+<link rel="stylesheet" href="assets/css/main.css?v=33">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
@@ -2095,8 +2095,8 @@
   <header class="cont-hero">
     <div><h2>CONTENIDO</h2><p>Planifica tus ideas y mira cómo se verá tu perfil</p></div>
     <div class="cont-redes" role="group" aria-label="Red social">
-      <button type="button" data-cont-red="instagram" aria-pressed="true"><span class="cont-red-icon instagram">IG</span>Instagram</button>
-      <button type="button" data-cont-red="tiktok" aria-pressed="false"><span class="cont-red-icon tiktok">♪</span>TikTok</button>
+      <button type="button" data-cont-red="instagram" aria-pressed="true"><span class="cont-red-icon instagram" data-cont-icon="instagram" aria-hidden="true"></span>Instagram</button>
+      <button type="button" data-cont-red="tiktok" aria-pressed="false"><span class="cont-red-icon tiktok" data-cont-icon="tiktok" aria-hidden="true"></span>TikTok</button>
     </div>
   </header>
   <div class="cont-aviso" id="cont-aviso" role="status" hidden><span></span><button type="button" id="cont-reintentar">Reintentar</button></div>
@@ -2104,33 +2104,39 @@
   <div class="cont-layout">
     <section class="cont-panel cont-planificador">
       <div class="cont-panel-head"><div><h3 id="cont-titulo-red">Planificador · Instagram</h3><p>Empieza con una idea y complétala cuando quieras</p></div></div>
-      <form id="cont-idea-form" class="cont-idea-form"><label class="cont-sr" for="cont-idea">Nueva idea</label><input id="cont-idea" name="titulo" maxlength="200" placeholder="Escribe una idea para tu contenido..." required><button type="submit" class="cont-btn-primary">+ Idea</button></form>
+      <div id="cont-idea-form" class="cont-idea-form"><label class="cont-sr" for="cont-buscar">Buscar contenido</label><input id="cont-buscar" type="search" placeholder="Buscar contenido..." autocomplete="off"><button type="button" id="cont-nueva" class="cont-btn-primary">+ Idea</button></div>
       <div id="cont-lista" class="cont-lista"></div>
     </section>
     <section class="cont-panel cont-perfil">
       <div class="cont-panel-head"><div><h3>Vista previa del perfil</h3><p>Organiza las portadas como quieras</p></div></div>
-      <div class="cont-telefono">
+      <div class="cont-telefono instagram" id="cont-telefono">
         <div class="cont-perfil-head"><span class="cont-avatar"><img src="assets/img/logo.png" alt=""></span><div><strong id="cont-perfil-nombre">Tu perfil</strong><small id="cont-perfil-cantidad">0 publicaciones planificadas</small></div><button type="button" id="cont-editar-perfil" class="cont-icon-btn" aria-label="Editar nombre del perfil" title="Editar nombre">✎</button></div>
         <form id="cont-perfil-form" class="cont-perfil-form" hidden><label for="cont-perfil-input">Nombre de usuario</label><div><span>@</span><input id="cont-perfil-input" maxlength="50" placeholder="tu.usuario"><button type="submit" class="cont-btn-primary">Guardar</button><button type="button" id="cont-cancelar-perfil" class="cont-icon-btn" aria-label="Cancelar">×</button></div></form>
-        <div class="cont-perfil-tabs"><span>▦ PUBLICACIONES</span><span>▶ VIDEOS</span></div>
+        <div class="cont-tiktok-datos" id="cont-tiktok-datos" hidden><div><b>—</b><span>Siguiendo</span></div><div><b>—</b><span>Seguidores</span></div><div><b>—</b><span>Me gusta</span></div><p>Vista previa de tu perfil</p></div>
+        <div class="cont-perfil-tabs" id="cont-perfil-tabs"><span>▦ PUBLICACIONES</span><span>▶ VIDEOS</span></div>
         <div id="cont-cuadricula" class="cont-cuadricula"></div>
         <p class="cont-arrastrar-ayuda">Arrastra el asa o usa las flechas para ordenar.</p>
       </div>
     </section>
   </div>
   <dialog id="cont-dialogo" class="cont-dialogo" aria-labelledby="cont-dialogo-titulo">
-    <div class="cont-dialogo-head"><div><h2 id="cont-dialogo-titulo">Detalle del contenido</h2><p>Tu idea, lista para ir tomando forma.</p></div><button type="button" id="cont-cerrar" class="cont-icon-btn" aria-label="Cerrar">×</button></div>
+    <div class="cont-dialogo-head"><div><h2 id="cont-dialogo-titulo">Nueva idea</h2><p>Tu idea, lista para ir tomando forma.</p></div><button type="button" id="cont-cerrar" class="cont-icon-btn" aria-label="Cerrar">×</button></div>
     <form id="cont-detalle-form" class="cont-detalle-form">
-      <label>Idea <input name="titulo" maxlength="200" required placeholder="¿Qué quieres compartir?"></label>
-      <fieldset class="cont-red-check"><legend>Redes sociales</legend><label><input type="checkbox" name="redes" value="instagram"> Instagram</label><label><input type="checkbox" name="redes" value="tiktok"> TikTok</label></fieldset>
-      <div class="cont-campos-dos"><label>Formato <select name="formato"><option value="video">Video / reel</option><option value="carrusel">Carrusel</option><option value="foto">Foto</option></select></label><label>Estado <select name="estado"><option value="idea">Idea</option><option value="desarrollo">En desarrollo</option><option value="listo">Listo para publicar</option><option value="publicado">Publicado</option></select></label></div>
-      <label>Fecha prevista <input name="fecha" type="date"></label>
-      <label>Hook <span class="cont-ayuda">La frase para captar la atención</span><textarea name="hook" rows="2" placeholder="¿Cómo empieza tu publicación?"></textarea></label>
-      <label>Contenido del video o carrusel <textarea name="guion" rows="5" placeholder="Escribe el guion o las ideas de cada parte..."></textarea></label>
-      <label>Llamada a la acción <textarea name="llamada_accion" rows="2" placeholder="¿Qué quieres que haga tu audiencia?"></textarea></label>
-      <div class="cont-portada"><div><strong>Portada para la vista previa</strong><p>Sube una imagen para visualizarla en el perfil.</p><label class="cont-btn-soft" for="cont-portada-archivo">Elegir imagen</label><input id="cont-portada-archivo" type="file" accept="image/*" hidden><button type="button" id="cont-quitar-portada" class="cont-text-btn" hidden>Quitar portada</button></div><img id="cont-portada-vista" alt="Vista previa de la portada" hidden></div>
+      <div class="cont-form-layout">
+        <div class="cont-portada cont-portada-grande"><div><strong>Portada o miniatura <span class="cont-ayuda">(opcional)</span></strong><p>Elige una imagen o video para la vista previa.</p><label class="cont-portada-seleccionar" for="cont-portada-archivo"><span aria-hidden="true">▧</span><b>Elegir imagen o video</b></label><input id="cont-portada-archivo" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><button type="button" id="cont-quitar-portada" class="cont-text-btn" hidden>Quitar portada</button></div><img id="cont-portada-vista" alt="Vista previa de la portada" hidden><video id="cont-video-vista" controls playsinline preload="metadata" hidden></video></div>
+        <div class="cont-form-campos">
+          <label>Título <input name="titulo" maxlength="200" required placeholder="¿Qué quieres compartir?"></label>
+          <label>Empezar desde una idea <select name="origen"><option value="">Crear desde cero</option></select></label>
+          <div class="cont-campos-dos"><label>Estado <select name="estado"><option value="idea">Idea</option><option value="desarrollo">En desarrollo</option><option value="listo">Listo para publicar</option><option value="publicado">Publicado</option></select></label><label>Marca o proyecto <span class="cont-ayuda">(opcional)</span><input name="marca" maxlength="160" placeholder="Nombre de la marca"></label></div>
+          <div class="cont-campos-dos"><label>Fecha de grabación <input name="fecha_grabacion" type="date"></label><label>Fecha de publicación <input name="fecha" type="date"></label></div>
+          <div class="cont-campos-dos"><fieldset class="cont-red-check"><legend>Redes sociales</legend><label><input type="checkbox" name="redes" value="tiktok"><span data-cont-icon="tiktok" aria-hidden="true"></span> TikTok</label><label><input type="checkbox" name="redes" value="instagram"><span data-cont-icon="instagram" aria-hidden="true"></span> Instagram</label></fieldset><fieldset class="cont-red-check"><legend>Formato</legend><label><input type="radio" name="formato" value="video" checked> Video</label><label><input type="radio" name="formato" value="foto"> Post</label><label><input type="radio" name="formato" value="carrusel"> Carrusel</label></fieldset></div>
+          <label>Hook <span class="cont-ayuda">La frase para captar la atención</span><textarea name="hook" rows="2" placeholder="¿Cómo empieza tu publicación?"></textarea></label>
+          <label>Desarrollo <textarea name="guion" rows="4" placeholder="Escribe el guion o las ideas de cada parte..."></textarea></label>
+          <label>Llamado a la acción <textarea name="llamada_accion" rows="2" placeholder="¿Qué quieres que haga tu audiencia?"></textarea></label>
+        </div>
+      </div>
       <p id="cont-error-form" class="cont-error-form" role="alert" hidden></p><button type="button" id="cont-descartar" class="cont-text-btn" hidden>Descartar cambios</button>
-      <div class="cont-acciones"><button type="button" id="cont-eliminar" class="cont-btn-danger">Eliminar</button><button type="submit" class="cont-btn-primary" id="cont-guardar">Guardar cambios</button></div>
+      <div class="cont-acciones"><button type="button" id="cont-eliminar" class="cont-btn-danger">Eliminar</button><div><button type="button" id="cont-cancelar" class="cont-btn-soft">Cancelar</button> <button type="submit" class="cont-btn-primary" id="cont-guardar">Guardar</button></div></div>
     </form>
   </dialog>
 </div>
@@ -2431,6 +2437,6 @@
 <script src="assets/js/utils.js?v=9"></script>
 <script src="assets/js/app.js?v=15"></script>
 <script src="assets/js/proyeccion.js?v=21"></script>
-<script src="assets/js/contenido.js?v=1"></script>
+<script src="assets/js/contenido.js?v=2"></script>
 </body>
 </html>

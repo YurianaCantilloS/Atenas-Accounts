@@ -2076,3 +2076,44 @@ body.login-abierto .login-screen{display:flex;}
 @media(max-width:650px) { .cont-hero { flex-direction:column; align-items:flex-start; padding:20px; }.cont-hero h2 { font-size:1.4rem; }.cont-redes button { min-height:42px; }.cont-estados { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.cont-estado { padding:12px; }.cont-estado strong { font-size:1.3rem; }.cont-idea-form { padding:12px; }.cont-idea-form input,.cont-detalle-form :is(input:not([type=checkbox]),select,textarea),.cont-perfil-form input { font-size:16px; }.cont-fila { gap:8px; padding:12px; }.cont-fila-fecha { font-size:.64rem; }.cont-dialogo { max-height:calc(100dvh - 20px); }.cont-dialogo-head { padding:15px; }.cont-detalle-form { padding:15px; }.cont-orden-controles button { min-width:30px; height:30px; } body:has(#view-contenido.active) .fab-resumen { display:none !important; } }
 @media(max-width:370px) { .cont-campos-dos { grid-template-columns:1fr; }.cont-fila-fecha { display:none; }.cont-idea-form { flex-wrap:wrap; }.cont-idea-form input { flex:1 1 180px; } }
 @media(max-width:650px) { .cont-orden-controles button { min-width:0; width:calc((100% - 4px) / 3); height:32px; } }
+
+/* Contenido: marcas reconocibles y formulario de planificación. */
+.cont-red-icon svg { width:14px; height:14px; display:block; }
+.cont-red-icon.tiktok svg { filter:drop-shadow(1px 0 #25d5d0) drop-shadow(-1px 0 #fe2c55); }
+.cont-etiquetas i { display:inline-grid; place-items:center; min-width:21px; height:20px; padding:3px; }
+.cont-etiquetas i svg { width:13px; height:13px; }
+.cont-telefono.tiktok .cont-perfil-head { position:relative; flex-direction:column; text-align:center; padding:20px 12px 8px; }
+.cont-telefono.tiktok .cont-avatar { width:70px; height:70px; background:var(--borde); }
+.cont-telefono.tiktok .cont-perfil-head > div { flex:none; }
+.cont-telefono.tiktok .cont-perfil-head .cont-icon-btn { position:absolute; top:12px; right:12px; }
+.cont-tiktok-datos { display:flex; justify-content:center; flex-wrap:wrap; gap:22px; padding:8px 12px 14px; text-align:center; }
+.cont-tiktok-datos div { display:grid; gap:2px; }
+.cont-tiktok-datos b { font-size:.9rem; }
+.cont-tiktok-datos span,.cont-tiktok-datos p { color:var(--gris-80); font-size:.67rem; }
+.cont-tiktok-datos p { flex:1 0 100%; margin:0; }
+.cont-telefono.tiktok .cont-perfil-tabs { border-top:0; }
+.cont-telefono.tiktok .cont-cuadro { aspect-ratio:3 / 4; }
+.cont-fila-portada video { width:100%; height:100%; object-fit:cover; }
+.cont-cuadro-abrir video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.cont-dialogo { width:min(960px,calc(100% - 28px)); }
+.cont-form-layout { display:grid; grid-template-columns:minmax(170px,220px) minmax(0,1fr); gap:22px; align-items:start; }
+.cont-form-campos { display:grid; gap:12px; min-width:0; }
+.cont-form-campos > label,.cont-campos-dos > label { display:grid; gap:5px; font-size:.8rem; font-weight:700; }
+.cont-form-campos :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { width:100%; min-width:0; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:var(--surface-2); color:var(--texto); font:inherit; font-size:.85rem; }
+.cont-portada-grande { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; }
+.cont-portada-grande > div { width:100%; }
+.cont-portada-grande > img,.cont-portada-grande > video { width:100%; height:auto; max-height:240px; border-radius:10px; object-fit:contain; background:var(--gris-20); }
+.cont-portada-seleccionar { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:185px; padding:14px; border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--borde)); border-radius:12px; background:color-mix(in srgb,var(--accent) 8%,var(--surface)); color:var(--accent); text-align:center; font-size:.75rem; cursor:pointer; }
+.cont-portada-seleccionar span { font-size:1.5rem; }
+.cont-portada-grande:has(img:not([hidden]),video:not([hidden])) .cont-portada-seleccionar { min-height:50px; flex-direction:row; }
+.cont-red-check { align-content:flex-start; gap:8px; }
+.cont-red-check label { display:inline-flex; align-items:center; gap:5px; }
+.cont-red-check label span[data-cont-icon] { display:inline-flex; width:14px; height:14px; }
+.cont-red-check label span[data-cont-icon] svg { width:100%; height:100%; }
+.cont-acciones > div { display:flex; gap:8px; flex-wrap:wrap; }
+@media(max-width:650px) {
+  .cont-form-layout { grid-template-columns:1fr; gap:15px; }
+  .cont-portada-seleccionar { min-height:90px; }
+  .cont-form-campos :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-size:16px; }
+  .cont-acciones { flex-wrap:wrap; }
+}
