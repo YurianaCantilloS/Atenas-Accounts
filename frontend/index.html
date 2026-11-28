@@ -6,7 +6,7 @@
 <title>Atenas Accounts</title>
 <link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=33">
+<link rel="stylesheet" href="assets/css/main.css?v=34">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
@@ -2123,20 +2123,40 @@
     <div class="cont-dialogo-head"><div><h2 id="cont-dialogo-titulo">Nueva idea</h2><p>Tu idea, lista para ir tomando forma.</p></div><button type="button" id="cont-cerrar" class="cont-icon-btn" aria-label="Cerrar">×</button></div>
     <form id="cont-detalle-form" class="cont-detalle-form">
       <div class="cont-form-layout">
-        <div class="cont-portada cont-portada-grande"><div><strong>Portada o miniatura <span class="cont-ayuda">(opcional)</span></strong><p>Elige una imagen o video para la vista previa.</p><label class="cont-portada-seleccionar" for="cont-portada-archivo"><span aria-hidden="true">▧</span><b>Elegir imagen o video</b></label><input id="cont-portada-archivo" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><button type="button" id="cont-quitar-portada" class="cont-text-btn" hidden>Quitar portada</button></div><img id="cont-portada-vista" alt="Vista previa de la portada" hidden><video id="cont-video-vista" controls playsinline preload="metadata" hidden></video></div>
+        <div class="cont-form-lateral">
+          <div class="cont-portada-grande">
+            <div class="cont-portada-titulo">Portada o miniatura <span>(opcional)</span></div>
+            <div class="cont-portada-marco">
+              <label class="cont-portada-seleccionar" for="cont-portada-archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3"/></svg><b>Elegir imagen o video</b></label>
+              <input id="cont-portada-archivo" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
+              <img id="cont-portada-vista" alt="Vista previa de la portada" hidden><video id="cont-video-vista" controls playsinline preload="metadata" hidden></video>
+            </div>
+            <button type="button" id="cont-quitar-portada" class="cont-text-btn" hidden>Quitar portada</button>
+          </div>
+          <div class="cont-acciones"><div><button type="button" id="cont-cancelar" class="cont-btn-soft">Cancelar</button><button type="submit" class="cont-btn-primary" id="cont-guardar">Guardar</button></div><button type="button" id="cont-eliminar" class="cont-btn-danger">Eliminar</button></div>
+        </div>
         <div class="cont-form-campos">
           <label>Título <input name="titulo" maxlength="200" required placeholder="¿Qué quieres compartir?"></label>
           <label>Empezar desde una idea <select name="origen"><option value="">Crear desde cero</option></select></label>
-          <div class="cont-campos-dos"><label>Estado <select name="estado"><option value="idea">Idea</option><option value="desarrollo">En desarrollo</option><option value="listo">Listo para publicar</option><option value="publicado">Publicado</option></select></label><label>Marca o proyecto <span class="cont-ayuda">(opcional)</span><input name="marca" maxlength="160" placeholder="Nombre de la marca"></label></div>
+          <div class="cont-campos-dos"><label>Estado <select name="estado"><option value="idea">Idea</option><option value="desarrollo">En desarrollo</option><option value="listo">Listo para publicar</option><option value="publicado">Publicado</option></select></label><label><span>Marca o proyecto <span class="cont-ayuda">(opcional)</span></span><input name="marca" maxlength="160" placeholder="Nombre de la marca"></label></div>
           <div class="cont-campos-dos"><label>Fecha de grabación <input name="fecha_grabacion" type="date"></label><label>Fecha de publicación <input name="fecha" type="date"></label></div>
-          <div class="cont-campos-dos"><fieldset class="cont-red-check"><legend>Redes sociales</legend><label><input type="checkbox" name="redes" value="tiktok"><span data-cont-icon="tiktok" aria-hidden="true"></span> TikTok</label><label><input type="checkbox" name="redes" value="instagram"><span data-cont-icon="instagram" aria-hidden="true"></span> Instagram</label></fieldset><fieldset class="cont-red-check"><legend>Formato</legend><label><input type="radio" name="formato" value="video" checked> Video</label><label><input type="radio" name="formato" value="foto"> Post</label><label><input type="radio" name="formato" value="carrusel"> Carrusel</label></fieldset></div>
-          <label>Hook <span class="cont-ayuda">La frase para captar la atención</span><textarea name="hook" rows="2" placeholder="¿Cómo empieza tu publicación?"></textarea></label>
-          <label>Desarrollo <textarea name="guion" rows="4" placeholder="Escribe el guion o las ideas de cada parte..."></textarea></label>
-          <label>Llamado a la acción <textarea name="llamada_accion" rows="2" placeholder="¿Qué quieres que haga tu audiencia?"></textarea></label>
+          <div class="cont-campos-dos cont-opciones-fila">
+            <fieldset class="cont-red-check"><legend>Redes sociales</legend>
+              <label class="cont-choice"><input type="checkbox" name="redes" value="tiktok"><span class="cont-choice-chip"><span data-cont-icon="tiktok" aria-hidden="true"></span> TikTok</span></label>
+              <label class="cont-choice"><input type="checkbox" name="redes" value="instagram"><span class="cont-choice-chip"><span data-cont-icon="instagram" aria-hidden="true"></span> Instagram</span></label>
+            </fieldset>
+            <fieldset class="cont-red-check"><legend>Formato</legend>
+              <label class="cont-choice"><input type="radio" name="formato" value="video" checked><span class="cont-choice-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg> Video</span></label>
+              <label class="cont-choice"><input type="radio" name="formato" value="foto"><span class="cont-choice-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m4 17 5-5 3 3 3-3 5 5"/></svg> Post</span></label>
+              <label class="cont-choice"><input type="radio" name="formato" value="carrusel"><span class="cont-choice-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h12"/></svg> Carrusel</span></label>
+            </fieldset>
+          </div>
+          <label>Hook <textarea name="hook" rows="1" placeholder="¿Cómo empieza tu publicación?"></textarea></label>
+          <label>Desarrollo <textarea name="guion" rows="2" placeholder="Escribe el guion o las ideas de cada parte..."></textarea></label>
+          <label>Llamado a la acción <textarea name="llamada_accion" rows="1" placeholder="¿Qué quieres que haga tu audiencia?"></textarea></label>
+          <p id="cont-error-form" class="cont-error-form" role="alert" hidden></p><button type="button" id="cont-descartar" class="cont-text-btn" hidden>Descartar cambios</button>
         </div>
       </div>
-      <p id="cont-error-form" class="cont-error-form" role="alert" hidden></p><button type="button" id="cont-descartar" class="cont-text-btn" hidden>Descartar cambios</button>
-      <div class="cont-acciones"><button type="button" id="cont-eliminar" class="cont-btn-danger">Eliminar</button><div><button type="button" id="cont-cancelar" class="cont-btn-soft">Cancelar</button> <button type="submit" class="cont-btn-primary" id="cont-guardar">Guardar</button></div></div>
     </form>
   </dialog>
 </div>

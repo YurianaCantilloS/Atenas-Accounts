@@ -219,7 +219,7 @@ const contenido = (() => {
     delete formulario.dataset.formatoEditado;
     formulario.querySelector(`[name=redes][value=${red}]`).checked = true;
     prepararOrigen();
-    document.getElementById('cont-dialogo-titulo').textContent = 'Nueva idea';
+    document.getElementById('cont-dialogo-titulo').textContent = 'Nuevo plan';
     document.getElementById('cont-eliminar').hidden = true;
     cambiarPortada(null);
     dialogo.showModal();
@@ -238,7 +238,7 @@ const contenido = (() => {
     delete formulario.dataset.formatoEditado;
     rellenar(item);
     prepararOrigen(id);
-    document.getElementById('cont-dialogo-titulo').textContent = 'Editar contenido';
+    document.getElementById('cont-dialogo-titulo').textContent = 'Editar plan';
     document.getElementById('cont-eliminar').hidden = false;
     document.getElementById('cont-eliminar').textContent = 'Eliminar';
     dialogo.showModal();
