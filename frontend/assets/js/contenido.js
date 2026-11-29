@@ -24,7 +24,6 @@ const contenido = (() => {
   const vacioPerfil = () => ({ nombre: '', orden: [] });
   let usuario = null;
   let red = 'instagram';
-  let filtro = null;
   let publicaciones = [];
   let perfiles = { instagram: vacioPerfil(), tiktok: vacioPerfil() };
   let portadas = new Map();
@@ -83,13 +82,11 @@ const contenido = (() => {
     const entradas = publicaciones.filter(item => item.redes?.includes(red));
     document.getElementById('cont-estados').innerHTML = estados.map(([id, nombre]) => {
       const cantidad = entradas.filter(item => item.estado === id).length;
-      return `<button type="button" class="cont-estado ${id}" data-cont-filtro="${id}" aria-pressed="${filtro === id}"><span class="cont-estado-top"><span class="cont-estado-titulo">${nombre}</span><span class="cont-estado-icono" aria-hidden="true">${ico(iconosEstado[id], 17)}</span></span><strong>${cantidad}</strong><small>${filtro === id ? 'Mostrar todos' : 'Ver contenido'} <span aria-hidden="true">›</span></small></button>`;
+      return `<div class="cont-estado ${id}"><span class="cont-estado-top"><span class="cont-estado-titulo">${nombre}</span><span class="cont-estado-icono" aria-hidden="true">${ico(iconosEstado[id], 17)}</span></span><strong>${cantidad}</strong><small>${cantidad === 1 ? 'contenido' : 'contenidos'}</small></div>`;
     }).join('');
     const texto = buscar.value.trim().toLocaleLowerCase('es');
-    const visibles = entradas.filter(item => (!filtro || item.estado === filtro) &&
-      (!texto || [item.titulo, item.marca, item.hook, item.guion].some(valor => String(valor || '').toLocaleLowerCase('es').includes(texto))));
-    const gruposVisibles = filtro ? estados.filter(([id]) => id === filtro) : estados.filter(([id]) => id !== 'publicado');
-    const secciones = gruposVisibles.map(([id, nombre]) => {
+    const visibles = entradas.filter(item => !texto || [item.titulo, item.marca, item.hook, item.guion].some(valor => String(valor || '').toLocaleLowerCase('es').includes(texto)));
+    const crearSeccion = ([id, nombre]) => {
       const grupo = visibles.filter(item => item.estado === id);
       const tarjetas = grupo.map(item => {
         const url = portadas.get(item.portada_path);
@@ -101,8 +98,11 @@ const contenido = (() => {
       }).join('');
       const vacio = texto ? 'Sin resultados en esta etapa.' : id === 'publicado' ? 'Aún no hay contenido publicado.' : 'Aún no hay contenido en esta etapa.';
       return `<section class="cont-grupo cont-kanban-columna ${id}" data-cont-columna="${id}" aria-label="${esc(nombre)}"><div class="cont-grupo-titulo"><span>${esc(nombre)}</span><b>${grupo.length}</b></div><div class="cont-kanban-tarjetas">${tarjetas || `<p class="cont-kanban-vacio">${vacio}</p>`}</div></section>`;
-    }).join('');
-    document.getElementById('cont-lista').innerHTML = `<div class="cont-kanban ${filtro ? 'cont-kanban-filtrado' : ''}">${secciones}</div>`;
+    };
+    const publicadosAbiertos = !!document.querySelector('#cont-publicados[open]');
+    const secciones = estados.filter(([id]) => id !== 'publicado').map(crearSeccion).join('');
+    const cantidadPublicados = entradas.filter(item => item.estado === 'publicado').length;
+    document.getElementById('cont-lista').innerHTML = `<div class="cont-kanban">${secciones}</div><details id="cont-publicados" class="cont-publicados" ${publicadosAbiertos ? 'open' : ''}><summary>Ver publicaciones publicadas <span>${cantidadPublicados}</span></summary>${crearSeccion(estados.find(([id]) => id === 'publicado'))}</details>`;
     document.getElementById('cont-telefono').classList.toggle('tiktok', red === 'tiktok');
     document.getElementById('cont-telefono').classList.toggle('instagram', red === 'instagram');
     document.getElementById('cont-tiktok-datos').hidden = red !== 'tiktok';
@@ -147,7 +147,6 @@ const contenido = (() => {
       (datosPerfil.data || []).forEach(p => { if (perfiles[p.red]) perfiles[p.red] = { nombre: p.nombre || '', orden: p.orden || [] }; });
       portadas = imagenes;
       listo = true;
-      filtro = null;
       aviso('');
       ponerOcupado(false);
       renderizar();
@@ -412,9 +411,7 @@ const contenido = (() => {
   });
   vista.addEventListener('click', event => {
     const btnRed = event.target.closest('[data-cont-red]');
-    if (btnRed && accesoValido()) { red = btnRed.dataset.contRed; filtro = null; formularioPerfil.hidden = true; renderizar(); return; }
-    const btnFiltro = event.target.closest('[data-cont-filtro]');
-    if (btnFiltro && listo) { filtro = filtro === btnFiltro.dataset.contFiltro ? null : btnFiltro.dataset.contFiltro; renderizar(); return; }
+    if (btnRed && accesoValido()) { red = btnRed.dataset.contRed; formularioPerfil.hidden = true; renderizar(); return; }
     const btnEditar = event.target.closest('[data-cont-editar]');
     if (btnEditar) { editar(btnEditar.dataset.contEditar); return; }
     const btnMover = event.target.closest('[data-cont-mover]');

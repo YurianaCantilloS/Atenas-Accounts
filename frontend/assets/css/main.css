@@ -2297,3 +2297,34 @@ body.login-abierto .login-screen{display:flex;}
 #view-contenido .cont-telefono { width:min(96%,440px); }
 @media(max-width:900px) { #view-contenido .cont-layout { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:650px) { #view-contenido .cont-kanban { grid-template-columns:repeat(3,minmax(210px,1fr)); min-width:660px; scroll-snap-type:x proximity; } #view-contenido .cont-kanban-filtrado { grid-template-columns:minmax(0,1fr); min-width:0; } #view-contenido .cont-kanban-columna { scroll-snap-align:start; } #view-contenido .cont-kanban-mover select { min-height:40px; font-size:.8rem; } #view-contenido .cont-telefono { width:min(96%,440px); } }
+
+/* Contenido: resumen informativo y tablero que se adapta al ancho disponible. */
+#view-contenido .cont-estado { cursor:default; }
+#view-contenido .cont-publicados { margin:0 13px 14px; border:1px solid var(--borde); border-radius:12px; background:var(--surface-2); overflow:hidden; }
+#view-contenido .cont-publicados summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 14px; color:var(--texto); font-size:.78rem; font-weight:800; cursor:pointer; list-style:none; }
+#view-contenido .cont-publicados summary::-webkit-details-marker { display:none; }
+#view-contenido .cont-publicados summary::before { content:'›'; color:#22a75a; font-size:1.1rem; transition:transform .15s; }
+#view-contenido .cont-publicados[open] summary::before { transform:rotate(90deg); }
+#view-contenido .cont-publicados summary span { display:grid; place-items:center; min-width:24px; height:24px; margin-left:auto; border-radius:8px; background:#dcfce7; color:#168348; }
+#view-contenido .cont-publicados .cont-kanban-columna { margin:0 10px 10px; min-height:0; }
+@media(max-width:1450px) {
+  #view-contenido .cont-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:768px) {
+  #view-contenido .cont-kanban { grid-template-columns:minmax(0,1fr); min-width:0; gap:10px; padding:12px; }
+  #view-contenido .cont-lista { overflow-x:visible; }
+}
+@media(max-width:650px) {
+  #view-contenido .cont-kanban-columna { min-height:0; padding:0 9px 9px; }
+  #view-contenido .cont-kanban-columna .cont-grupo-titulo { padding:12px 3px; font-size:.72rem; }
+  #view-contenido .cont-kanban-vacio { padding:12px 8px; }
+  #view-contenido .cont-kanban-tarjeta { cursor:default; }
+  #view-contenido .cont-kanban-tarjeta .cont-fila { gap:12px; padding:12px; }
+  #view-contenido .cont-kanban-tarjeta .cont-fila-portada { width:50px; height:60px; }
+  #view-contenido .cont-kanban-tarjeta .cont-fila-info strong { font-size:.86rem; }
+  #view-contenido .cont-kanban-mover select { min-height:44px; font-size:.85rem; }
+  #view-contenido .cont-telefono { width:calc(100% - 24px); max-width:440px; margin-top:12px; border-width:5px; border-radius:22px; }
+  #view-contenido .cont-perfil-head { padding:14px 10px; }
+  #view-contenido .cont-orden-controles button { min-height:36px; }
+  #view-contenido .cont-perfil-tabs { font-size:.64rem; }
+}
