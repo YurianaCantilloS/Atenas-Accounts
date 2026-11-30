@@ -2024,9 +2024,6 @@ async function cargarProductos(){
   PRODUCTOS = data;
   ordenarProductos();
   renderInventario();
-  /* Precarga en segundo plano las miniaturas de fotos y el logo: la primera
-     factura se genera sin esperar descargas (son cachés de esta sesión). */
-  setTimeout(precargarFotosFactura, 3000);
 }
 
 /* ── Orden personalizado de productos (arrastrar en inventario) ───────────── */
@@ -2332,13 +2329,13 @@ async function arrancarApp(){
   const { data: config } = await sb.from('configuracion').select('*').eq('id', 1).single();
   if(config && config.meta_ventas_mes) _metaVentas = config.meta_ventas_mes;
   try{
-    await cargarClientes();
-    await cargarProveedores();
-    await cargarSimulaciones();
-    await cargarCotizaciones();
-    await cargarVentas();
-    await cargarCompras();
-    await cargarGastos();
+    // Estas consultas son independientes: la lista de facturas no espera
+    // a que terminen contactos, compras y las demás secciones.
+    const cargas = await Promise.allSettled([
+      cargarClientes(), cargarProveedores(), cargarSimulaciones(),
+      cargarCotizaciones(), cargarVentas(), cargarCompras(), cargarGastos()
+    ]);
+    cargas.filter(r => r.status === 'rejected').forEach(r => console.warn('Error cargando datos de inicio:', r.reason));
     await cargarPendientes();
     await cargarCaja();
     await cargarContraEntregas();
@@ -3373,6 +3370,7 @@ async function cargarVentas(mes, anio){
   VENTAS = data;
   renderVentas();
   actualizarKpisVentas();
+  precargarFotosFactura(VENTAS);
 }
 
 function actualizarKpisVentas(){
@@ -4506,8 +4504,15 @@ function numeroFactura(id){
 
 /* Logo de Atenas en caché y reducido (el original es 2835×2835px y ralentiza el render) */
 let _fxLogoData = null;
+let _fxLogoPendiente = null;
 async function logoMini(){
   if(_fxLogoData !== null) return _fxLogoData;
+  if(_fxLogoPendiente) return _fxLogoPendiente;
+  _fxLogoPendiente = _prepararLogoFactura();
+  try { return await _fxLogoPendiente; }
+  finally { _fxLogoPendiente = null; }
+}
+async function _prepararLogoFactura(){
   const full = await logoBase64();
   if(!full){ _fxLogoData = ''; return ''; }
   try {
@@ -4519,7 +4524,7 @@ async function logoMini(){
     const ctx = c.getContext('2d');
     const w = img.naturalWidth || S, h = img.naturalHeight || S;
     const esc = Math.min(S / w, S / h);
-    if(esc > 1){
+    if(esc < 1){
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
     }
@@ -4535,6 +4540,7 @@ async function logoMini(){
 /* Miniaturas de fotos de productos en caché: en la factura solo se ven a 46px,
    así que descargar la foto en resolución completa es el mayor cuello de botella al generar el PDF */
 const _fxImgMiniCache = new Map();
+const _fxImagenesPendientes = new Map();
 
 /** URL reducida servida por el CDN (Cloudinary / Supabase Storage) */
 function _fxMiniaturaUrl(url){
@@ -4571,14 +4577,14 @@ async function _fxImagenDataURL(src, max){
   /* Poco timeout a propósito: si el CDN tarda, se reintenta con la foto
      original enseguida en vez de dejar al usuario esperando 9 segundos */
   const timer = setTimeout(() => ctrl.abort(), 4000);
-  let r;
+  let blob;
   try {
-    r = await fetch(src, { mode: 'cors', signal: ctrl.signal });
+    const r = await fetch(src, { mode: 'cors', signal: ctrl.signal });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    blob = await r.blob();
   } finally {
     clearTimeout(timer);
   }
-  if(!r.ok) throw new Error('HTTP ' + r.status);
-  const blob = await r.blob();
   const objUrl = URL.createObjectURL(blob);
   try {
     const img = await _fxCargarImg(objUrl);
@@ -4602,28 +4608,44 @@ async function _fxImagenDataURL(src, max){
 async function imagenMini(url){
   if(!url) return '';
   if(_fxImgMiniCache.has(url)) return _fxImgMiniCache.get(url);
-  const mini = _fxMiniaturaUrl(url);
-  let resultado = mini;
-  try {
-    resultado = await _fxImagenDataURL(mini, 200);
-  } catch(e){
-    try { resultado = await _fxImagenDataURL(url, 200); }
-    catch(e2){ resultado = ''; }
-  }
-  /* Solo se cachea el éxito: un fallo de red momentáneo no debe dejar la foto
-     borrada para toda la sesión (se reintentará en la próxima factura). */
-  if(resultado) _fxImgMiniCache.set(url, resultado);
-  return resultado;
+  if(_fxImagenesPendientes.has(url)) return _fxImagenesPendientes.get(url);
+  const tarea = (async () => {
+    const mini = _fxMiniaturaUrl(url);
+    let resultado = '';
+    try { resultado = await _fxImagenDataURL(mini, 200); }
+    catch(e){
+      // Si no hay una URL alternativa, no repetir la misma descarga fallida.
+      if(mini !== url){
+        try { resultado = await _fxImagenDataURL(url, 200); } catch(e2){}
+      }
+    }
+    if(resultado) _fxImgMiniCache.set(url, resultado);
+    return resultado;
+  })();
+  _fxImagenesPendientes.set(url, tarea);
+  try { return await tarea; }
+  finally { _fxImagenesPendientes.delete(url); }
 }
 
-/** Descarga en caliente (3s después de cargar) las miniaturas y el logo para
-    que generar la factura no dependa de la red en el momento de abrirla. */
-let _fxPrecargaFotos = false;
-function precargarFotosFactura(){
-  if(_fxPrecargaFotos) return;
-  _fxPrecargaFotos = true;
-  logoMini().catch(() => {});
-  (PRODUCTOS || []).forEach(p => { if(p.foto_url) imagenMini(p.foto_url); });
+/** Anticipa solo las fotos de ventas recientes, con dos descargas en segundo plano. */
+const _fxColaPrecarga = new Set();
+let _fxPrecargaActiva = 0;
+function precargarFotosFactura(ventas){
+  const urls = [...new Set((ventas || []).flatMap(v => (v.venta_items || []).map(fotoFactura)).filter(Boolean))].slice(0, 24);
+  urls.forEach(url => { if(!_fxImgMiniCache.has(url)) _fxColaPrecarga.add(url); });
+  setTimeout(_fxContinuarPrecarga, 1000);
+}
+function _fxContinuarPrecarga(){
+  while(_fxPrecargaActiva < 2 && _fxColaPrecarga.size){
+    const url = _fxColaPrecarga.values().next().value;
+    _fxColaPrecarga.delete(url);
+    if(_fxImgMiniCache.has(url)) continue;
+    _fxPrecargaActiva++;
+    imagenMini(url).catch(() => {}).finally(() => {
+      _fxPrecargaActiva--;
+      _fxContinuarPrecarga();
+    });
+  }
 }
 
 /** Mejor foto disponible para un ítem de factura. Las fotos viejas de Supabase
@@ -5001,7 +5023,8 @@ const _fxFacturaCache = new Map();
 
 /** Genera (o reutiliza) el PDF de una factura sin bloquear el navegador */
 async function construirFacturaPDF(opts){
-  const cacheKey = opts && opts.cacheKey;
+  // La clave incluye el contenido visible: editar cantidades o fotos invalida el PDF anterior.
+  const cacheKey = opts && opts.cacheKey ? JSON.stringify(opts) : null;
   if(cacheKey && _fxFacturaCache.has(cacheKey)){
     return _fxFacturaCache.get(cacheKey);
   }
@@ -5009,7 +5032,7 @@ async function construirFacturaPDF(opts){
     if(cacheKey && _fxFacturaCache.has(cacheKey)){
       return _fxFacturaCache.get(cacheKey);
     }
-    return _construirFacturaPDF(opts);
+    return _construirFacturaPDF({...opts, cacheKey});
   });
 }
 
@@ -5021,10 +5044,10 @@ async function _construirFacturaPDF({titulo, fecha, cliente, telefono, metodoPag
   }
 
   // Resolución de renderizado. El ancho A4 son ~794px, así que a escala 2 el PDF
-  // queda a ~192 DPI: nítido incluso con zoom. Móvil usa un poco menos para que
-  // no se demore en gama baja.
+  // queda a ~192 DPI: nítido incluso con zoom. En móvil se dibujan menos píxeles
+  // para que la vista previa y el PDF se generen más rápido.
   const isMobile = window.innerWidth <= 768;
-  const ESCALA = isMobile ? 1.7 : 2;
+  const ESCALA = isMobile ? 1.35 : 2;
 
   showToast('⏳ Generando factura…', 'info');
   const logoP = logoMini();
@@ -5138,9 +5161,12 @@ async function _construirFacturaPDF({titulo, fecha, cliente, telefono, metodoPag
     if(cacheKey){
       /* Guardamos también los canvas: en el móvil la vista previa usa las
          imágenes ya renderizadas, sin depender de pdf.js. */
-      const entradas = Array.from(_fxFacturaCache.keys());
-      if(entradas.length > 6) _fxFacturaCache.delete(entradas[0]);
-      _fxFacturaCache.set(cacheKey, { blob, canvases });
+      // Si falló alguna foto, no conservar una factura incompleta en caché.
+      if(rows.every((row, i) => !(items || [])[i].foto || row.foto)){
+        const entradas = Array.from(_fxFacturaCache.keys());
+        if(entradas.length >= 6) _fxFacturaCache.delete(entradas[0]);
+        _fxFacturaCache.set(cacheKey, { blob, canvases });
+      }
     }
     return { blob, canvases };
   } finally {
