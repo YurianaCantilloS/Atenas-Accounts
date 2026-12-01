@@ -39,6 +39,7 @@ const contenido = (() => {
   let modificado = false;
   let arrastre = null;
   let arrastreKanban = null;
+  let arrastreTactil = null;
 
   function aviso(mensaje, reintentar = false) {
     alerta.hidden = !mensaje;
@@ -93,13 +94,12 @@ const contenido = (() => {
       const grupoCompleto = ordenTablero.filter(item => item.estado === id);
       const grupo = grupoCompleto.filter(item => visibles.includes(item));
       const tarjetas = grupo.map(item => {
-        const posicion = grupoCompleto.findIndex(p => p.id === item.id);
         const url = portadas.get(item.portada_path);
         const icono = item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶';
         const detalle = [item.hook, item.guion, item.llamada_accion, item.fecha, item.portada_path].filter(Boolean).length;
         const medio = url ? (item.portada_tipo === 'video' ? `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(url)}" alt="">`) : icono;
         const opciones = estados.map(([valor, etiqueta]) => `<option value="${valor}" ${item.estado === valor ? 'selected' : ''}>${esc(etiqueta)}</option>`).join('');
-        return `<article class="cont-kanban-tarjeta" draggable="true" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong><small>${esc(item.hook || 'Agrega el hook y los detalles cuando quieras')}</small><span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label><div class="cont-kanban-orden" role="group" aria-label="Ordenar ${esc(item.titulo)}"><button type="button" data-cont-ordenar="-1" data-id="${esc(item.id)}" aria-label="Subir ${esc(item.titulo)}" title="Subir" ${posicion === 0 ? 'disabled' : ''}>↑</button><button type="button" data-cont-ordenar="1" data-id="${esc(item.id)}" aria-label="Bajar ${esc(item.titulo)}" title="Bajar" ${posicion === grupoCompleto.length - 1 ? 'disabled' : ''}>↓</button></div></article>`;
+        return `<article class="cont-kanban-tarjeta" draggable="true" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong><small>${esc(item.hook || 'Agrega el hook y los detalles cuando quieras')}</small><span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label><div class="cont-kanban-orden"><button type="button" class="cont-kanban-asa" draggable="false" data-cont-arrastrar-idea="${esc(item.id)}" aria-label="Arrastrar para ordenar ${esc(item.titulo)}" title="Arrastra para ordenar"><span aria-hidden="true">⠿</span> Arrastrar</button></div></article>`;
       }).join('');
       const vacio = texto ? 'Sin resultados en esta etapa.' : id === 'publicado' ? 'Aún no hay contenido publicado.' : 'Aún no hay contenido en esta etapa.';
       return `<section class="cont-grupo cont-kanban-columna ${id}" data-cont-columna="${id}" aria-label="${esc(nombre)}"><div class="cont-grupo-titulo"><span>${esc(nombre)}</span><b>${grupo.length}</b></div><div class="cont-kanban-tarjetas">${tarjetas || `<p class="cont-kanban-vacio">${vacio}</p>`}</div></section>`;
@@ -351,19 +351,14 @@ const contenido = (() => {
       return pa - pb || String(b.creado_en).localeCompare(String(a.creado_en)) || a.id.localeCompare(b.id);
     });
   }
-  async function ordenarIdea(id, direccion) {
-    if (!accesoValido()) return;
+  async function ordenarIdea(id, destinoId) {
+    if (!accesoValido() || id === destinoId) return;
     const redActual = red;
     const todos = ordenarTablero(redActual);
-    const item = todos.find(p => p.id === id);
-    if (!item) return;
-    const etapa = todos.filter(p => p.estado === item.estado);
-    const indice = etapa.findIndex(p => p.id === id);
-    const destino = indice + direccion;
-    if (destino < 0 || destino >= etapa.length) return;
-    const a = todos.findIndex(p => p.id === id);
-    const b = todos.findIndex(p => p.id === etapa[destino].id);
-    [todos[a], todos[b]] = [todos[b], todos[a]];
+    const origen = todos.findIndex(p => p.id === id);
+    const destino = todos.findIndex(p => p.id === destinoId);
+    if (origen < 0 || destino < 0 || todos[origen].estado !== todos[destino].estado) return;
+    todos.splice(destino, 0, todos.splice(origen, 1)[0]);
     ponerOcupado(true);
     try {
       await guardarPerfil({ orden_kanban: todos.map(p => p.id) }, redActual);
@@ -432,7 +427,10 @@ const contenido = (() => {
     const id = arrastreKanban;
     arrastreKanban = null;
     vista.querySelectorAll('.cont-kanban-destino').forEach(el => el.classList.remove('cont-kanban-destino'));
-    cambiarEstado(id, columna.dataset.contColumna);
+    const destino = event.target.closest('[data-cont-tarjeta]');
+    const item = publicaciones.find(p => p.id === id);
+    if (item && item.estado === columna.dataset.contColumna && destino) ordenarIdea(id, destino.dataset.contTarjeta);
+    else cambiarEstado(id, columna.dataset.contColumna);
   });
   vista.addEventListener('dragend', () => {
     arrastreKanban = null;
@@ -441,12 +439,52 @@ const contenido = (() => {
   vista.addEventListener('click', event => {
     const btnRed = event.target.closest('[data-cont-red]');
     if (btnRed && accesoValido()) { red = btnRed.dataset.contRed; formularioPerfil.hidden = true; renderizar(); return; }
-    const btnOrdenar = event.target.closest('[data-cont-ordenar]');
-    if (btnOrdenar) { ordenarIdea(btnOrdenar.dataset.id, Number(btnOrdenar.dataset.contOrdenar)); return; }
     const btnEditar = event.target.closest('[data-cont-editar]');
     if (btnEditar) { editar(btnEditar.dataset.contEditar); return; }
     const btnMover = event.target.closest('[data-cont-mover]');
     if (btnMover) { const lista = ordenarPublicaciones(); mover(btnMover.dataset.id, lista.findIndex(item => item.id === btnMover.dataset.id) + Number(btnMover.dataset.contMover)); }
+  });
+  vista.addEventListener('pointerdown', event => {
+    const asa = event.target.closest('[data-cont-arrastrar-idea]');
+    if (!asa || !accesoValido() || !event.isPrimary || event.button !== 0) return;
+    arrastreTactil = { id: asa.dataset.contArrastrarIdea, pointer: event.pointerId, x: event.clientX, y: event.clientY, movido: false };
+    asa.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  vista.addEventListener('pointermove', event => {
+    if (!arrastreTactil || event.pointerId !== arrastreTactil.pointer) return;
+    if (Math.hypot(event.clientX - arrastreTactil.x, event.clientY - arrastreTactil.y) > 8) arrastreTactil.movido = true;
+    vista.querySelectorAll('.cont-kanban-marcada,.cont-kanban-arrastrando').forEach(el => el.classList.remove('cont-kanban-marcada', 'cont-kanban-arrastrando'));
+    if (arrastreTactil.movido) {
+      [...vista.querySelectorAll('[data-cont-tarjeta]')].find(el => el.dataset.contTarjeta === arrastreTactil.id)?.classList.add('cont-kanban-arrastrando');
+      document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-cont-tarjeta]')?.classList.add('cont-kanban-marcada');
+    }
+  });
+  function finalizarArrastreIdea(event) {
+    if (!arrastreTactil || event.pointerId !== arrastreTactil.pointer) return;
+    const punto = document.elementFromPoint(event.clientX, event.clientY);
+    const destino = punto?.closest('[data-cont-tarjeta]');
+    const columna = punto?.closest('[data-cont-columna]');
+    const { id, movido } = arrastreTactil;
+    arrastreTactil = null;
+    vista.querySelectorAll('.cont-kanban-marcada,.cont-kanban-arrastrando').forEach(el => el.classList.remove('cont-kanban-marcada', 'cont-kanban-arrastrando'));
+    if (event.type === 'pointercancel' || !movido || !columna) return;
+    const item = publicaciones.find(p => p.id === id);
+    if (!item) return;
+    if (item.estado === columna.dataset.contColumna && destino) ordenarIdea(id, destino.dataset.contTarjeta);
+    else if (item.estado !== columna.dataset.contColumna) cambiarEstado(id, columna.dataset.contColumna);
+  }
+  vista.addEventListener('pointerup', finalizarArrastreIdea);
+  vista.addEventListener('pointercancel', finalizarArrastreIdea);
+  vista.addEventListener('keydown', event => {
+    const asa = event.target.closest('[data-cont-arrastrar-idea]');
+    if (!asa || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const item = publicaciones.find(p => p.id === asa.dataset.contArrastrarIdea);
+    if (!item) return;
+    const etapa = ordenarTablero().filter(p => p.estado === item.estado);
+    const indice = etapa.findIndex(p => p.id === item.id);
+    const destino = etapa[indice + (event.key === 'ArrowUp' ? -1 : 1)];
+    if (destino) { event.preventDefault(); ordenarIdea(item.id, destino.id); }
   });
   vista.addEventListener('pointerdown', event => {
     const asa = event.target.closest('[data-cont-agarrar]');
