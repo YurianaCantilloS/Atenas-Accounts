@@ -2,8 +2,10 @@
 window.contenidoMetricas = (() => {
   const $ = id => document.getElementById(id);
   const actual = new Date();
+  const mesDeFecha = fecha => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+  let ultimoMesHoy = mesDeFecha(actual);
   const mesInput = $('cont-metricas-mes');
-  mesInput.value = `${actual.getFullYear()}-${String(actual.getMonth() + 1).padStart(2, '0')}`;
+  mesInput.value = ultimoMesHoy;
   let usuario = null, red = 'instagram', publicaciones = [], metas = [], seguidores = [];
   let carga = 0, estadoMetas = 'cargando', estadoSeguidores = 'cargando';
   let claveInputs = '', guardandoMeta = false, guardandoSeguidores = false;
@@ -103,13 +105,14 @@ window.contenidoMetricas = (() => {
     }));
     const registrados = puntos.filter(p => p.dato);
     const maximo = Math.max(1, ...registrados.map(p => Number(p.dato.seguidores)));
-    $('cont-seguidores-historial').innerHTML = registrados.length ?
-      `<h4>Seguidores al iniciar cada mes</h4><div class="cont-seguidores-grafico" role="list" aria-label="Seguidores al inicio de los últimos seis meses">${puntos.map(({mes: periodo, dato: punto}) => {
+    $('cont-seguidores-historial').innerHTML = segDisponible && valido ?
+      `<div class="cont-seguidores-titulo-grafico"><h4>Seguidores al iniciar cada mes</h4><span>Últimos 6 meses</span></div><div class="cont-seguidores-grafico" role="list" aria-label="Seguidores al inicio de los últimos seis meses">${puntos.map(({mes: periodo, dato: punto}) => {
         const etiqueta = mesNombre(periodo);
         const cantidad = punto ? numero(punto.seguidores) : 'Sin registro';
         const altura = punto && punto.seguidores > 0 ? Math.max(4, punto.seguidores / maximo * 100) : 0;
-        return `<div class="cont-seguidores-columna" role="listitem" aria-label="${etiqueta}: ${cantidad}"><span class="cont-seguidores-cifra">${punto ? cantidad : '—'}</span><span class="cont-seguidores-espacio"><span class="cont-seguidores-barra${punto ? '' : ' sin-dato'}" style="height:${altura}%"></span></span><span class="cont-seguidores-etiqueta">${mesCorto(periodo)}</span></div>`;
-      }).join('')}</div><details class="cont-seguidores-valores"><summary>Ver valores</summary>${registrados.map(({mes: periodo, dato: punto}) => `<div><span>${mesNombre(periodo)}</span><strong>${numero(punto.seguidores)}</strong></div>`).join('')}</details>` : '<p class="cont-seguidores-vacio">Los meses que registres aparecerán aquí.</p>';
+        return `<div class="cont-seguidores-columna${periodo === mes ? ' seleccionado' : ''}" role="listitem" aria-label="${etiqueta}: ${cantidad}"><span class="cont-seguidores-cifra">${punto ? cantidad : '—'}</span><span class="cont-seguidores-espacio"><span class="cont-seguidores-barra${punto ? '' : ' sin-dato'}" style="height:${altura}%"></span></span><span class="cont-seguidores-etiqueta">${mesCorto(periodo)}</span></div>`;
+      }).join('')}</div>${registrados.length ? `<details class="cont-seguidores-valores"><summary>Ver valores</summary>${registrados.map(({mes: periodo, dato: punto}) => `<div><span>${mesNombre(periodo)}</span><strong>${numero(punto.seguidores)}</strong></div>`).join('')}</details>` : '<p class="cont-seguidores-vacio">Los meses que registres aparecerán aquí.</p>'}` : '';
+
 
   }
   async function iniciar(nuevoUsuario) {
@@ -172,6 +175,17 @@ window.contenidoMetricas = (() => {
       }
     }
   }
+  function verificarMesActual() {
+    const nuevoMes = mesDeFecha(new Date());
+    if (nuevoMes !== ultimoMesHoy) {
+      const estabaEnMesActual = mesInput.value === ultimoMesHoy;
+      ultimoMesHoy = nuevoMes;
+      if (estabaEnMesActual) { mesInput.value = nuevoMes; renderizar(); }
+    }
+  }
+  window.addEventListener('focus', verificarMesActual);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarMesActual(); });
+  setInterval(verificarMesActual, 60000);
   mesInput.addEventListener('change', renderizar);
   for (const [idMes, idAnio] of [['cont-meta-mes','cont-meta-anio'],['cont-seguidores-mes-selector','cont-seguidores-anio']]) {
     const cambiar = () => {

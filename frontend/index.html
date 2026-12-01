@@ -10,7 +10,7 @@
 <title>Atenas Accounts</title>
 <link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=43">
+<link rel="stylesheet" href="assets/css/main.css?v=44">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
@@ -2106,9 +2106,12 @@
   <div class="cont-aviso" id="cont-aviso" role="status" hidden><span></span><button type="button" id="cont-reintentar">Reintentar</button></div>
   <div class="cont-estados" id="cont-estados" aria-label="Resumen por estado"></div>
   <section class="cont-panel cont-metas" aria-labelledby="cont-meta-titulo">
-    <div class="cont-metas-head"><div><h3 id="cont-meta-titulo">Meta mensual de videos</h3><p>Cuenta los videos marcados como publicados.</p></div><input id="cont-metricas-mes" type="hidden"><div class="cont-selector-periodo" aria-label="Mes de estadísticas"><label>Mes <select id="cont-meta-mes" aria-label="Mes de la meta"></select></label><label>Año <select id="cont-meta-anio" aria-label="Año de la meta"></select></label></div></div>
-    <div class="cont-metas-body"><div class="cont-meta-progreso"><div class="cont-meta-cabecera"><strong id="cont-meta-numero">—</strong><span id="cont-meta-porcentaje">Sin meta</span></div><div class="cont-meta-barra" role="progressbar" aria-label="Progreso de la meta de videos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="cont-meta-barra"></span></div><p id="cont-meta-detalle">Agrega una meta para este mes.</p></div><form id="cont-meta-form" class="cont-metrica-form"><label for="cont-meta-input">Videos que quiero publicar</label><div><input id="cont-meta-input" type="number" inputmode="numeric" min="0" max="10000" step="1" placeholder="Ej. 12" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form></div>
-    <p class="cont-metrica-ayuda" id="cont-meta-ayuda">Se usa la fecha de publicación de cada video.</p><p class="cont-metrica-error" id="cont-meta-error" role="status" hidden></p>
+    <div class="cont-metas-principal">
+      <div class="cont-metas-head"><div><h3 id="cont-meta-titulo">Meta mensual de videos</h3><p>Cuenta los videos marcados como publicados.</p></div></div>
+      <div class="cont-meta-progreso"><div class="cont-meta-cabecera"><strong id="cont-meta-numero">—</strong><span id="cont-meta-porcentaje">Sin meta</span></div><div class="cont-meta-barra" role="progressbar" aria-label="Progreso de la meta de videos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="cont-meta-barra"></span></div><p id="cont-meta-detalle">Agrega una meta para este mes.</p></div>
+      <p class="cont-metrica-ayuda" id="cont-meta-ayuda">Se usa la fecha de publicación de cada video.</p><p class="cont-metrica-error" id="cont-meta-error" role="status" hidden></p>
+    </div>
+    <div class="cont-metas-config"><input id="cont-metricas-mes" type="hidden"><div class="cont-selector-periodo" aria-label="Mes de estadísticas"><label>Mes <select id="cont-meta-mes" aria-label="Mes de la meta"></select></label><label>Año <select id="cont-meta-anio" aria-label="Año de la meta"></select></label></div><form id="cont-meta-form" class="cont-metrica-form"><label for="cont-meta-input">Videos que quiero publicar</label><div><input id="cont-meta-input" type="number" inputmode="numeric" min="0" max="10000" step="1" placeholder="Ej. 12" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form></div>
   </section>
   <div class="cont-layout">
     <section class="cont-panel cont-planificador">
@@ -2475,6 +2478,6 @@
 <script src="assets/js/app.js?v=16"></script>
 <script src="assets/js/proyeccion.js?v=22"></script>
 <script src="assets/js/contenido.js?v=11"></script>
-<script src="assets/js/contenido-metricas.js?v=3"></script>
+<script src="assets/js/contenido-metricas.js?v=4"></script>
 </body>
 </html>
