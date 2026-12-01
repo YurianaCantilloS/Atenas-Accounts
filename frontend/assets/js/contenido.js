@@ -4,6 +4,7 @@ const contenido = (() => {
   const iconosMarca = { instagram: "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077\"/></svg>", tiktok: "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z\"/></svg>" };
   vista.querySelectorAll('[data-cont-icon]').forEach(el => { el.innerHTML = iconosMarca[el.dataset.contIcon] || ''; });
   const dialogo = document.getElementById('cont-dialogo');
+  const dialogoPublicados = document.getElementById('cont-publicados-dialogo');
   const formulario = document.getElementById('cont-detalle-form');
   const formularioIdea = document.getElementById('cont-idea-form');
   const formularioPerfil = document.getElementById('cont-perfil-form');
@@ -76,6 +77,18 @@ const contenido = (() => {
       return pa - pb || String(b.creado_en).localeCompare(String(a.creado_en)) || a.id.localeCompare(b.id);
     });
   }
+  function mesSeleccionado() {
+    return document.getElementById('cont-metricas-mes').value;
+  }
+  function correspondeAlMes(item) {
+    const mes = mesSeleccionado();
+    const fecha = item.estado === 'publicado' ? item.fecha : (item.fecha_grabacion || item.fecha);
+    // Las ideas sin fecha siguen disponibles para poder planificarlas después.
+    return !mes || !fecha || String(fecha).slice(0, 7) === mes;
+  }
+  function publicacionesVista(redActual = red) {
+    return ordenarPublicaciones(redActual).filter(correspondeAlMes);
+  }
   function fechaLocalHoy() {
     const ahora = new Date();
     return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
@@ -88,32 +101,36 @@ const contenido = (() => {
     vista.querySelectorAll('[data-cont-red]').forEach(boton => boton.setAttribute('aria-pressed', String(boton.dataset.contRed === red)));
     document.getElementById('cont-titulo-red').textContent = `Planificador · ${redes[red]}`;
     window.contenidoMetricas?.actualizar(usuario, red, publicaciones);
-    const entradas = publicaciones.filter(item => item.redes?.includes(red));
+    const entradas = publicaciones.filter(item => item.redes?.includes(red) && correspondeAlMes(item));
     document.getElementById('cont-estados').innerHTML = estados.map(([id, nombre]) => {
       const cantidad = entradas.filter(item => item.estado === id).length;
-      return `<div class="cont-estado ${id}"><span class="cont-estado-top"><span class="cont-estado-titulo">${nombre}</span><span class="cont-estado-icono" aria-hidden="true">${ico(iconosEstado[id], 17)}</span></span><strong>${cantidad}</strong><small>${cantidad === 1 ? 'contenido' : 'contenidos'}</small></div>`;
+      const etiqueta = id === 'publicado' ? 'button' : 'div';
+      const accion = id === 'publicado' ? ' type="button" data-cont-ver-publicados aria-haspopup="dialog"' : '';
+      return `<${etiqueta} class="cont-estado ${id}"${accion}><span class="cont-estado-top"><span class="cont-estado-titulo">${nombre}</span><span class="cont-estado-icono" aria-hidden="true">${ico(iconosEstado[id], 17)}</span></span><strong>${cantidad}</strong><small>${id === 'publicado' ? 'Ver publicaciones ›' : cantidad === 1 ? 'contenido' : 'contenidos'}</small></${etiqueta}>`;
     }).join('');
     const texto = buscar.value.trim().toLocaleLowerCase('es');
     const ordenTablero = ordenarTablero();
     const visibles = entradas.filter(item => !texto || [item.titulo, item.marca, item.hook, item.guion].some(valor => String(valor || '').toLocaleLowerCase('es').includes(texto)));
     const crearSeccion = ([id, nombre]) => {
-      const grupoCompleto = ordenTablero.filter(item => item.estado === id);
-      const grupo = grupoCompleto.filter(item => visibles.includes(item));
+      const grupoCompleto = ordenTablero.filter(item => item.estado === id && correspondeAlMes(item));
+      const grupo = id === 'publicado' ? grupoCompleto : grupoCompleto.filter(item => visibles.includes(item));
       const tarjetas = grupo.map(item => {
         const url = portadas.get(item.portada_path);
         const icono = item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶';
         const detalle = [item.hook, item.guion, item.llamada_accion, item.fecha, item.portada_path].filter(Boolean).length;
         const medio = url ? (item.portada_tipo === 'video' ? `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(url)}" alt="">`) : icono;
+        const fechaPrincipal = item.estado !== 'publicado' && item.fecha_grabacion ? `Grabación · ${fechaBonita(item.fecha_grabacion)}` : item.fecha ? `Publicación · ${fechaBonita(item.fecha)}` : 'Sin fecha';
         const opciones = estados.map(([valor, etiqueta]) => `<option value="${valor}" ${item.estado === valor ? 'selected' : ''}>${esc(etiqueta)}</option>`).join('');
-        return `<article class="cont-kanban-tarjeta" draggable="true" tabindex="0" aria-label="${esc(item.titulo)}" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong>${item.hook ? `<small>${esc(item.hook)}</small>` : ''}<span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label></article>`;
+        return `<article class="cont-kanban-tarjeta" draggable="true" tabindex="0" aria-label="${esc(item.titulo)}" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong>${item.hook ? `<small>${esc(item.hook)}</small>` : ''}<span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaPrincipal)} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label></article>`;
       }).join('');
-      const vacio = texto ? 'Sin resultados en esta etapa.' : id === 'publicado' ? 'Aún no hay contenido publicado.' : 'Aún no hay contenido en esta etapa.';
+      const vacio = id === 'publicado' ? 'No hay publicaciones para este mes.' : texto ? 'Sin resultados en esta etapa.' : 'No hay contenido para este mes.';
       return `<section class="cont-grupo cont-kanban-columna ${id}" data-cont-columna="${id}" aria-label="${esc(nombre)}"><div class="cont-grupo-titulo"><span>${esc(nombre)}</span><b>${grupo.length}</b></div><div class="cont-kanban-tarjetas">${tarjetas || `<p class="cont-kanban-vacio">${vacio}</p>`}</div></section>`;
     };
-    const publicadosAbiertos = !!document.querySelector('#cont-publicados[open]');
     const secciones = estados.filter(([id]) => id !== 'publicado').map(crearSeccion).join('');
-    const cantidadPublicados = entradas.filter(item => item.estado === 'publicado').length;
-    document.getElementById('cont-lista').innerHTML = `<div class="cont-kanban">${secciones}</div><details id="cont-publicados" class="cont-publicados" ${publicadosAbiertos ? 'open' : ''}><summary>Ver publicaciones publicadas <span>${cantidadPublicados}</span></summary>${crearSeccion(estados.find(([id]) => id === 'publicado'))}</details>`;
+    document.getElementById('cont-lista').innerHTML = `<div class="cont-kanban">${secciones}</div>`;
+    document.getElementById('cont-publicados-lista').innerHTML = crearSeccion(estados.find(([id]) => id === 'publicado'));
+    const mes = mesSeleccionado();
+    document.getElementById('cont-publicados-subtitulo').textContent = /^\d{4}-\d{2}$/.test(mes) ? `${redes[red]} · ${new Intl.DateTimeFormat('es-CO', { month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(mes + '-01T12:00:00Z'))}` : redes[red];
     document.getElementById('cont-telefono').classList.toggle('tiktok', red === 'tiktok');
     document.getElementById('cont-telefono').classList.toggle('instagram', red === 'instagram');
     document.getElementById('cont-tiktok-datos').hidden = red !== 'tiktok';
@@ -121,7 +138,7 @@ const contenido = (() => {
     const nombre = perfiles[red].nombre.trim();
     document.getElementById('cont-perfil-nombre').textContent = nombre ? '@' + nombre.replace(/^@+/, '') : `Tu perfil de ${redes[red]}`;
     pintarSeguidoresPerfil();
-    const ordenadas = ordenarPublicaciones();
+    const ordenadas = publicacionesVista();
     document.getElementById('cont-perfil-cantidad').textContent = `${ordenadas.length} ${ordenadas.length === 1 ? 'publicación planificada' : 'publicaciones planificadas'}`;
     document.getElementById('cont-cuadricula').innerHTML = ordenadas.length ? ordenadas.map((item, indice) => {
       const url = portadas.get(item.portada_path);
@@ -392,10 +409,13 @@ const contenido = (() => {
   }
   async function mover(id, destino) {
     if (!accesoValido()) return;
+    const visibles = publicacionesVista();
+    if (destino < 0 || destino >= visibles.length || visibles[destino].id === id) return;
     const orden = ordenarPublicaciones().map(item => item.id);
     const origen = orden.indexOf(id);
-    if (origen < 0 || destino < 0 || destino >= orden.length || origen === destino) return;
-    orden.splice(destino, 0, orden.splice(origen, 1)[0]);
+    const posicionDestino = orden.indexOf(visibles[destino].id);
+    if (origen < 0 || posicionDestino < 0) return;
+    orden.splice(posicionDestino, 0, orden.splice(origen, 1)[0]);
     const redActual = red;
     ponerOcupado(true);
     try { await guardarPerfil({ orden }, redActual); aviso(''); renderizar(); }
@@ -461,10 +481,12 @@ const contenido = (() => {
     if (Date.now() < bloquearClickHasta && event.target.closest('[data-cont-tarjeta]')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     const btnRed = event.target.closest('[data-cont-red]');
     if (btnRed && accesoValido()) { red = btnRed.dataset.contRed; formularioPerfil.hidden = true; renderizar(); return; }
+    const btnPublicados = event.target.closest('[data-cont-ver-publicados]');
+    if (btnPublicados && listo) { if (!dialogoPublicados.open) dialogoPublicados.showModal(); return; }
     const btnEditar = event.target.closest('[data-cont-editar]');
-    if (btnEditar) { editar(btnEditar.dataset.contEditar); return; }
+    if (btnEditar) { if (dialogoPublicados.open) dialogoPublicados.close(); editar(btnEditar.dataset.contEditar); return; }
     const btnMover = event.target.closest('[data-cont-mover]');
-    if (btnMover) { const lista = ordenarPublicaciones(); mover(btnMover.dataset.id, lista.findIndex(item => item.id === btnMover.dataset.id) + Number(btnMover.dataset.contMover)); }
+    if (btnMover) { const lista = publicacionesVista(); mover(btnMover.dataset.id, lista.findIndex(item => item.id === btnMover.dataset.id) + Number(btnMover.dataset.contMover)); }
   });
   // Mantener presionada una tarjeta permite moverla sin impedir el desplazamiento normal.
   function limpiarArrastreTactil() {
@@ -576,10 +598,12 @@ const contenido = (() => {
     const movido = arrastre.movido;
     arrastre = null;
     vista.querySelectorAll('.cont-arrastre-destino').forEach(el => el.classList.remove('cont-arrastre-destino'));
-    if (event.type !== 'pointercancel' && movido && destino) mover(id, ordenarPublicaciones().findIndex(item => item.id === destino));
+    if (event.type !== 'pointercancel' && movido && destino) mover(id, publicacionesVista().findIndex(item => item.id === destino));
   }
   vista.addEventListener('pointerup', finalizarArrastre);
   vista.addEventListener('pointercancel', finalizarArrastre);
+  window.addEventListener('contenido:mes-cambiado', () => { if (listo) renderizar(); });
+  document.getElementById('cont-publicados-cerrar').addEventListener('click', () => dialogoPublicados.close());
   document.getElementById('cont-nueva').addEventListener('click', nuevaIdea);
   buscar.addEventListener('input', renderizar);
   formulario.addEventListener('submit', guardarDetalle);

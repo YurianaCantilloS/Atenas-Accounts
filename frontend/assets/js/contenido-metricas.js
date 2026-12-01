@@ -199,17 +199,18 @@ window.contenidoMetricas = (() => {
     if (nuevoMes !== ultimoMesHoy) {
       const estabaEnMesActual = mesInput.value === ultimoMesHoy;
       ultimoMesHoy = nuevoMes;
-      if (estabaEnMesActual) { mesInput.value = nuevoMes; renderizar(); }
+      if (estabaEnMesActual) { mesInput.value = nuevoMes; renderizar(); window.dispatchEvent(new CustomEvent('contenido:mes-cambiado')); }
     }
   }
   window.addEventListener('focus', verificarMesActual);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarMesActual(); });
   setInterval(verificarMesActual, 60000);
-  mesInput.addEventListener('change', renderizar);
+  mesInput.addEventListener('change', () => { renderizar(); window.dispatchEvent(new CustomEvent('contenido:mes-cambiado')); });
   for (const [idMes, idAnio] of [['cont-meta-mes','cont-meta-anio'],['cont-seguidores-mes-selector','cont-seguidores-anio']]) {
     const cambiar = () => {
       mesInput.value = `${String($(idAnio).value).padStart(4, '0')}-${$(idMes).value}`;
       renderizar();
+      window.dispatchEvent(new CustomEvent('contenido:mes-cambiado'));
     };
     $(idMes).addEventListener('change', cambiar);
     $(idAnio).addEventListener('change', cambiar);
