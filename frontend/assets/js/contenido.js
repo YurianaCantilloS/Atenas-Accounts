@@ -40,6 +40,7 @@ const contenido = (() => {
   let arrastre = null;
   let arrastreKanban = null;
   let arrastreTactil = null;
+  let bloquearClickHasta = 0;
 
   function aviso(mensaje, reintentar = false) {
     alerta.hidden = !mensaje;
@@ -99,7 +100,7 @@ const contenido = (() => {
         const detalle = [item.hook, item.guion, item.llamada_accion, item.fecha, item.portada_path].filter(Boolean).length;
         const medio = url ? (item.portada_tipo === 'video' ? `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(url)}" alt="">`) : icono;
         const opciones = estados.map(([valor, etiqueta]) => `<option value="${valor}" ${item.estado === valor ? 'selected' : ''}>${esc(etiqueta)}</option>`).join('');
-        return `<article class="cont-kanban-tarjeta" draggable="true" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong><small>${esc(item.hook || 'Agrega el hook y los detalles cuando quieras')}</small><span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label><div class="cont-kanban-orden"><button type="button" class="cont-kanban-asa" draggable="false" data-cont-arrastrar-idea="${esc(item.id)}" aria-label="Arrastrar para ordenar ${esc(item.titulo)}" title="Arrastra para ordenar"><span aria-hidden="true">⠿</span> Arrastrar</button></div></article>`;
+        return `<article class="cont-kanban-tarjeta" draggable="true" tabindex="0" aria-label="${esc(item.titulo)}" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong>${item.hook ? `<small>${esc(item.hook)}</small>` : ''}<span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label></article>`;
       }).join('');
       const vacio = texto ? 'Sin resultados en esta etapa.' : id === 'publicado' ? 'Aún no hay contenido publicado.' : 'Aún no hay contenido en esta etapa.';
       return `<section class="cont-grupo cont-kanban-columna ${id}" data-cont-columna="${id}" aria-label="${esc(nombre)}"><div class="cont-grupo-titulo"><span>${esc(nombre)}</span><b>${grupo.length}</b></div><div class="cont-kanban-tarjetas">${tarjetas || `<p class="cont-kanban-vacio">${vacio}</p>`}</div></section>`;
@@ -437,6 +438,7 @@ const contenido = (() => {
     vista.querySelectorAll('.cont-kanban-arrastrando,.cont-kanban-destino').forEach(el => el.classList.remove('cont-kanban-arrastrando', 'cont-kanban-destino'));
   });
   vista.addEventListener('click', event => {
+    if (Date.now() < bloquearClickHasta && event.target.closest('[data-cont-tarjeta]')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     const btnRed = event.target.closest('[data-cont-red]');
     if (btnRed && accesoValido()) { red = btnRed.dataset.contRed; formularioPerfil.hidden = true; renderizar(); return; }
     const btnEditar = event.target.closest('[data-cont-editar]');
@@ -444,42 +446,90 @@ const contenido = (() => {
     const btnMover = event.target.closest('[data-cont-mover]');
     if (btnMover) { const lista = ordenarPublicaciones(); mover(btnMover.dataset.id, lista.findIndex(item => item.id === btnMover.dataset.id) + Number(btnMover.dataset.contMover)); }
   });
-  vista.addEventListener('pointerdown', event => {
-    const asa = event.target.closest('[data-cont-arrastrar-idea]');
-    if (!asa || !accesoValido() || !event.isPrimary || event.button !== 0) return;
-    arrastreTactil = { id: asa.dataset.contArrastrarIdea, pointer: event.pointerId, x: event.clientX, y: event.clientY, movido: false };
-    asa.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  });
-  vista.addEventListener('pointermove', event => {
-    if (!arrastreTactil || event.pointerId !== arrastreTactil.pointer) return;
-    if (Math.hypot(event.clientX - arrastreTactil.x, event.clientY - arrastreTactil.y) > 8) arrastreTactil.movido = true;
-    vista.querySelectorAll('.cont-kanban-marcada,.cont-kanban-arrastrando').forEach(el => el.classList.remove('cont-kanban-marcada', 'cont-kanban-arrastrando'));
-    if (arrastreTactil.movido) {
-      [...vista.querySelectorAll('[data-cont-tarjeta]')].find(el => el.dataset.contTarjeta === arrastreTactil.id)?.classList.add('cont-kanban-arrastrando');
-      document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-cont-tarjeta]')?.classList.add('cont-kanban-marcada');
-    }
-  });
-  function finalizarArrastreIdea(event) {
-    if (!arrastreTactil || event.pointerId !== arrastreTactil.pointer) return;
-    const punto = document.elementFromPoint(event.clientX, event.clientY);
+  // Mantener presionada una tarjeta permite moverla sin impedir el desplazamiento normal.
+  function limpiarArrastreTactil() {
+    if (!arrastreTactil) return;
+    clearTimeout(arrastreTactil.temporizador);
+    if (arrastreTactil.animacion) cancelAnimationFrame(arrastreTactil.animacion);
+    arrastreTactil.fantasma?.remove();
+    vista.querySelectorAll('.cont-kanban-marcada,.cont-kanban-destino,.cont-kanban-arrastrando').forEach(el => el.classList.remove('cont-kanban-marcada', 'cont-kanban-destino', 'cont-kanban-arrastrando'));
+    arrastreTactil = null;
+  }
+  function marcarDestinoTactil() {
+    if (!arrastreTactil?.activo) return;
+    const a = arrastreTactil;
+    if (a.fantasma) a.fantasma.style.transform = `translate3d(${a.x - a.offsetX}px,${a.y - a.offsetY}px,0)`;
+    vista.querySelectorAll('.cont-kanban-marcada,.cont-kanban-destino').forEach(el => el.classList.remove('cont-kanban-marcada', 'cont-kanban-destino'));
+    const punto = document.elementFromPoint(a.x, a.y);
     const destino = punto?.closest('[data-cont-tarjeta]');
     const columna = punto?.closest('[data-cont-columna]');
-    const { id, movido } = arrastreTactil;
-    arrastreTactil = null;
-    vista.querySelectorAll('.cont-kanban-marcada,.cont-kanban-arrastrando').forEach(el => el.classList.remove('cont-kanban-marcada', 'cont-kanban-arrastrando'));
-    if (event.type === 'pointercancel' || !movido || !columna) return;
+    if (destino && destino.dataset.contTarjeta !== a.id) destino.classList.add('cont-kanban-marcada');
+    else if (columna && !destino) columna.classList.add('cont-kanban-destino');
+  }
+  function desplazarDuranteArrastre() {
+    if (!arrastreTactil?.activo) return;
+    const y = arrastreTactil.y;
+    const velocidad = y < 80 ? -12 : y > window.innerHeight - 80 ? 12 : 0;
+    if (velocidad) { window.scrollBy(0, velocidad); marcarDestinoTactil(); }
+    arrastreTactil.animacion = requestAnimationFrame(desplazarDuranteArrastre);
+  }
+  vista.addEventListener('touchstart', event => {
+    const tarjeta = event.target.closest('[data-cont-tarjeta]');
+    if (!tarjeta || event.target.closest('select') || !accesoValido() || event.touches.length !== 1) return;
+    limpiarArrastreTactil();
+    const t = event.touches[0];
+    const rect = tarjeta.getBoundingClientRect();
+    const a = arrastreTactil = { id: tarjeta.dataset.contTarjeta, touch: t.identifier, x: t.clientX, y: t.clientY, inicioX: t.clientX, inicioY: t.clientY, offsetX: t.clientX - rect.left, offsetY: t.clientY - rect.top, activo: false, tarjeta };
+    a.temporizador = setTimeout(() => {
+      if (arrastreTactil !== a) return;
+      a.activo = true;
+      a.fantasma = tarjeta.cloneNode(true);
+      a.fantasma.classList.add('cont-kanban-fantasma');
+      a.fantasma.setAttribute('aria-hidden', 'true');
+      a.fantasma.style.width = `${rect.width}px`;
+      document.body.appendChild(a.fantasma);
+      tarjeta.classList.add('cont-kanban-arrastrando');
+      marcarDestinoTactil();
+      a.animacion = requestAnimationFrame(desplazarDuranteArrastre);
+    }, 350);
+  }, { passive: true });
+  vista.addEventListener('touchmove', event => {
+    if (!arrastreTactil) return;
+    const t = [...event.touches].find(touch => touch.identifier === arrastreTactil.touch);
+    if (!t) return;
+    const a = arrastreTactil;
+    a.x = t.clientX; a.y = t.clientY;
+    if (!a.activo) {
+      if (Math.hypot(a.x - a.inicioX, a.y - a.inicioY) > 10) limpiarArrastreTactil();
+      return;
+    }
+    event.preventDefault();
+    marcarDestinoTactil();
+  }, { passive: false });
+  function finalizarToqueIdea(event) {
+    if (!arrastreTactil) return;
+    const t = [...event.changedTouches].find(touch => touch.identifier === arrastreTactil.touch);
+    if (!t) return;
+    const { id, activo } = arrastreTactil;
+    if (!activo || event.type === 'touchcancel') { limpiarArrastreTactil(); return; }
+    event.preventDefault();
+    bloquearClickHasta = Date.now() + 500;
+    const punto = document.elementFromPoint(t.clientX, t.clientY);
+    const destino = punto?.closest('[data-cont-tarjeta]');
+    const columna = punto?.closest('[data-cont-columna]');
+    limpiarArrastreTactil();
     const item = publicaciones.find(p => p.id === id);
-    if (!item) return;
+    if (!item || !columna) return;
     if (item.estado === columna.dataset.contColumna && destino) ordenarIdea(id, destino.dataset.contTarjeta);
     else if (item.estado !== columna.dataset.contColumna) cambiarEstado(id, columna.dataset.contColumna);
   }
-  vista.addEventListener('pointerup', finalizarArrastreIdea);
-  vista.addEventListener('pointercancel', finalizarArrastreIdea);
+  vista.addEventListener('touchend', finalizarToqueIdea, { passive: false });
+  vista.addEventListener('touchcancel', finalizarToqueIdea, { passive: false });
+  vista.addEventListener('contextmenu', event => { if (event.target.closest('[data-cont-tarjeta]')) event.preventDefault(); });
   vista.addEventListener('keydown', event => {
-    const asa = event.target.closest('[data-cont-arrastrar-idea]');
-    if (!asa || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-    const item = publicaciones.find(p => p.id === asa.dataset.contArrastrarIdea);
+    const tarjeta = event.target.closest('[data-cont-tarjeta]');
+    if (!tarjeta || event.target !== tarjeta || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const item = publicaciones.find(p => p.id === tarjeta.dataset.contTarjeta);
     if (!item) return;
     const etapa = ordenarTablero().filter(p => p.estado === item.estado);
     const indice = etapa.findIndex(p => p.id === item.id);

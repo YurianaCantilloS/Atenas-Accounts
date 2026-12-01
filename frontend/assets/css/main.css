@@ -2350,3 +2350,7 @@ body.login-abierto .login-screen{display:flex;}
 #view-contenido .cont-kanban-asa:active { cursor:grabbing; }
 #view-contenido .cont-kanban-tarjeta.cont-kanban-marcada { outline:2px solid var(--accent); outline-offset:2px; }
 @media(max-width:650px) { #view-contenido .cont-kanban-orden .cont-kanban-asa { width:auto; height:44px; } }
+
+/* La tarjeta completa se mantiene presionada para moverla en pantallas táctiles. */
+#view-contenido .cont-kanban-tarjeta { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
+.cont-kanban-fantasma { position:fixed; top:0; left:0; z-index:9999; pointer-events:none; opacity:.92; box-shadow:0 12px 35px rgba(26,23,48,.3); border-radius:10px; background:var(--surface); will-change:transform; }
