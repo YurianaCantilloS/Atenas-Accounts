@@ -10,7 +10,7 @@
 <title>Atenas Accounts</title>
 <link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=40">
+<link rel="stylesheet" href="assets/css/main.css?v=41">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
@@ -2105,12 +2105,18 @@
   </header>
   <div class="cont-aviso" id="cont-aviso" role="status" hidden><span></span><button type="button" id="cont-reintentar">Reintentar</button></div>
   <div class="cont-estados" id="cont-estados" aria-label="Resumen por estado"></div>
+  <section class="cont-panel cont-metas" aria-labelledby="cont-meta-titulo">
+    <div class="cont-metas-head"><div><h3 id="cont-meta-titulo">Meta mensual de videos</h3><p>Cuenta los videos marcados como publicados.</p></div><label>Mes <input id="cont-metricas-mes" type="month" aria-label="Mes de estadísticas"></label></div>
+    <div class="cont-metas-body"><div class="cont-meta-progreso"><div class="cont-meta-cabecera"><strong id="cont-meta-numero">—</strong><span id="cont-meta-porcentaje">Sin meta</span></div><div class="cont-meta-barra" role="progressbar" aria-label="Progreso de la meta de videos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="cont-meta-barra"></span></div><p id="cont-meta-detalle">Agrega una meta para este mes.</p></div><form id="cont-meta-form" class="cont-metrica-form"><label for="cont-meta-input">Videos que quiero publicar</label><div><input id="cont-meta-input" type="number" inputmode="numeric" min="0" max="10000" step="1" placeholder="Ej. 12" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form></div>
+    <p class="cont-metrica-ayuda" id="cont-meta-ayuda">Se usa la fecha de publicación de cada video.</p><p class="cont-metrica-error" id="cont-meta-error" role="status" hidden></p>
+  </section>
   <div class="cont-layout">
     <section class="cont-panel cont-planificador">
       <div class="cont-panel-head"><div><h3 id="cont-titulo-red">Planificador · Instagram</h3><p>Organiza tus ideas por etapa</p></div></div>
       <div id="cont-idea-form" class="cont-idea-form"><label class="cont-sr" for="cont-buscar">Buscar contenido</label><input id="cont-buscar" type="search" placeholder="Buscar contenido..." autocomplete="off"><button type="button" id="cont-nueva" class="cont-btn-primary">+ Idea</button></div>
       <div id="cont-lista" class="cont-lista"></div>
     </section>
+    <div class="cont-lateral">
     <section class="cont-panel cont-perfil">
       <div class="cont-panel-head"><div><h3>Vista previa del perfil</h3><p>Organiza las portadas como quieras</p></div></div>
       <div class="cont-telefono instagram" id="cont-telefono">
@@ -2122,6 +2128,11 @@
         <p class="cont-arrastrar-ayuda">Arrastra el asa o usa las flechas para ordenar.</p>
       </div>
     </section>
+    <section class="cont-panel cont-seguidores" aria-labelledby="cont-seguidores-titulo">
+      <div class="cont-panel-head"><div><h3 id="cont-seguidores-titulo">Seguidores</h3><p>Registra el total de cada mes para ver cómo cambia.</p></div></div>
+      <div class="cont-seguidores-body"><div class="cont-seguidores-resumen"><div><span id="cont-seguidores-mes">Mes seleccionado</span><strong id="cont-seguidores-total">—</strong></div><span class="cont-seguidores-cambio" id="cont-seguidores-cambio">Sin comparación</span></div><form id="cont-seguidores-form" class="cont-metrica-form"><label for="cont-seguidores-input">Total de seguidores en este mes</label><div><input id="cont-seguidores-input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="Ej. 2500" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form><div id="cont-seguidores-historial" class="cont-seguidores-historial"></div><p class="cont-metrica-ayuda">Datos que ingresas manualmente para la red seleccionada.</p><p class="cont-metrica-error" id="cont-seguidores-error" role="status" hidden></p></div>
+    </section>
+    </div>
   </div>
   <dialog id="cont-dialogo" class="cont-dialogo" aria-labelledby="cont-dialogo-titulo">
     <div class="cont-dialogo-head"><div><h2 id="cont-dialogo-titulo">Nueva idea</h2><p>Tu idea, lista para ir tomando forma.</p></div><button type="button" id="cont-cerrar" class="cont-icon-btn" aria-label="Cerrar">×</button></div>
@@ -2463,6 +2474,7 @@
 <script src="assets/js/utils.js?v=9"></script>
 <script src="assets/js/app.js?v=16"></script>
 <script src="assets/js/proyeccion.js?v=22"></script>
-<script src="assets/js/contenido.js?v=9"></script>
+<script src="assets/js/contenido.js?v=10"></script>
+<script src="assets/js/contenido-metricas.js?v=1"></script>
 </body>
 </html>

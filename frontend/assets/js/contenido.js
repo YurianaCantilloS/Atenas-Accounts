@@ -76,6 +76,10 @@ const contenido = (() => {
       return pa - pb || String(b.creado_en).localeCompare(String(a.creado_en)) || a.id.localeCompare(b.id);
     });
   }
+  function fechaLocalHoy() {
+    const ahora = new Date();
+    return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
+  }
   function fechaBonita(fecha) {
     if (!fecha) return 'Sin fecha';
     return new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(fecha + 'T12:00:00Z'));
@@ -83,6 +87,7 @@ const contenido = (() => {
   function renderizar() {
     vista.querySelectorAll('[data-cont-red]').forEach(boton => boton.setAttribute('aria-pressed', String(boton.dataset.contRed === red)));
     document.getElementById('cont-titulo-red').textContent = `Planificador · ${redes[red]}`;
+    window.contenidoMetricas?.actualizar(usuario, red, publicaciones);
     const entradas = publicaciones.filter(item => item.redes?.includes(red));
     document.getElementById('cont-estados').innerHTML = estados.map(([id, nombre]) => {
       const cantidad = entradas.filter(item => item.estado === id).length;
@@ -140,6 +145,7 @@ const contenido = (() => {
       const actual = sesion.data?.session?.user?.id;
       if (!actual) throw new Error('sesion');
       usuario = actual;
+      window.contenidoMetricas?.iniciar(actual);
       const [resultado, datosPerfil] = await Promise.all([
         sb.from('contenido_publicaciones').select('*').eq('usuario_id', actual).order('creado_en', { ascending: false }),
         sb.from('contenido_perfiles').select('*').eq('usuario_id', actual)
@@ -266,7 +272,8 @@ const contenido = (() => {
       }
       const cambios = {
         titulo, redes: seleccionadas, formato: formulario.elements.formato.value,
-        estado: formulario.elements.estado.value, fecha: formulario.elements.fecha.value || null,
+        estado: formulario.elements.estado.value,
+        fecha: formulario.elements.fecha.value || (formulario.elements.estado.value === 'publicado' && item?.estado !== 'publicado' ? fechaLocalHoy() : null),
         fecha_grabacion: formulario.elements.fecha_grabacion.value || null,
         hook: formulario.elements.hook.value.trim(), guion: formulario.elements.guion.value.trim(),
         llamada_accion: formulario.elements.llamada_accion.value.trim(),
@@ -389,7 +396,7 @@ const contenido = (() => {
     ponerOcupado(true);
     try {
       const { data, error } = await sb.from('contenido_publicaciones')
-        .update({ estado, actualizado_en: new Date().toISOString() })
+        .update({ estado, ...(!item.fecha && estado === 'publicado' ? { fecha: fechaLocalHoy() } : {}), actualizado_en: new Date().toISOString() })
         .eq('id', id).eq('usuario_id', usuario).select('*').single();
       if (error || !data) throw error || new Error('No se pudo actualizar');
       publicaciones = publicaciones.map(publicacion => publicacion.id === id ? data : publicacion);
