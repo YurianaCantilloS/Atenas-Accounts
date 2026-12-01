@@ -10,7 +10,7 @@
 <title>Atenas Accounts</title>
 <link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=37">
+<link rel="stylesheet" href="assets/css/main.css?v=38">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
@@ -2142,7 +2142,7 @@
         <div class="cont-form-campos">
           <label>Título <input name="titulo" maxlength="200" required placeholder="¿Qué quieres compartir?"></label>
           <label>Empezar desde una idea <select name="origen"><option value="">Crear desde cero</option></select></label>
-          <div class="cont-campos-dos"><label>Estado <select name="estado"><option value="idea">Idea</option><option value="desarrollo">En desarrollo</option><option value="listo">Listo para publicar</option><option value="publicado">Publicado</option></select></label><label><span>Marca o proyecto <span class="cont-ayuda">(opcional)</span></span><input name="marca" maxlength="160" placeholder="Nombre de la marca"></label></div>
+          <label>Estado <select name="estado"><option value="idea">Idea</option><option value="desarrollo">En desarrollo</option><option value="listo">Listo para publicar</option><option value="publicado">Publicado</option></select></label>
           <div class="cont-campos-dos"><label>Fecha de grabación <input name="fecha_grabacion" type="date"></label><label>Fecha de publicación <input name="fecha" type="date"></label></div>
           <div class="cont-campos-dos cont-opciones-fila">
             <fieldset class="cont-red-check"><legend>Redes sociales</legend>
@@ -2162,6 +2162,9 @@
         </div>
       </div>
     </form>
+    <div id="cont-confirmar-eliminar" class="cont-confirmar-capa" role="alertdialog" aria-modal="true" aria-labelledby="cont-confirmar-titulo" aria-describedby="cont-confirmar-texto" hidden>
+      <div class="cont-confirmar-tarjeta"><span class="cont-confirmar-icono" aria-hidden="true">!</span><h3 id="cont-confirmar-titulo">¿Eliminar contenido?</h3><p id="cont-confirmar-texto">Esta acción eliminará la idea y su portada.</p><div><button type="button" id="cont-eliminar-cancelar" class="cont-btn-soft">Cancelar</button><button type="button" id="cont-eliminar-confirmar" class="cont-btn-danger">Eliminar</button></div></div>
+    </div>
   </dialog>
 </div>
 
@@ -2461,6 +2464,6 @@
 <script src="assets/js/utils.js?v=9"></script>
 <script src="assets/js/app.js?v=16"></script>
 <script src="assets/js/proyeccion.js?v=22"></script>
-<script src="assets/js/contenido.js?v=5"></script>
+<script src="assets/js/contenido.js?v=6"></script>
 </body>
 </html>

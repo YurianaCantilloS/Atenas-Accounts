@@ -14,6 +14,7 @@ const contenido = (() => {
   const errorFormulario = document.getElementById('cont-error-form');
   const descartar = document.getElementById('cont-descartar');
   const alerta = document.getElementById('cont-aviso');
+  const confirmar = document.getElementById('cont-confirmar-eliminar');
   const estados = [
     ['idea', 'Ideas'], ['desarrollo', 'En desarrollo'],
     ['listo', 'Listos para publicar'], ['publicado', 'Publicados']
@@ -21,7 +22,7 @@ const contenido = (() => {
   const iconosEstado = { idea: 'star', desarrollo: 'pencil', listo: 'check', publicado: 'trend' };
   const formatos = { video: 'Video / reel', carrusel: 'Carrusel', foto: 'Foto' };
   const redes = { instagram: 'Instagram', tiktok: 'TikTok' };
-  const vacioPerfil = () => ({ nombre: '', orden: [] });
+  const vacioPerfil = () => ({ nombre: '', orden: [], orden_kanban: [] });
   let usuario = null;
   let red = 'instagram';
   let publicaciones = [];
@@ -36,7 +37,6 @@ const contenido = (() => {
   let quitarPortada = false;
   let urlTemporal = null;
   let modificado = false;
-  let confirmarEliminar = false;
   let arrastre = null;
   let arrastreKanban = null;
 
@@ -61,6 +61,8 @@ const contenido = (() => {
     document.getElementById('cont-editar-perfil').disabled = valor || !listo;
     document.getElementById('cont-guardar').disabled = valor;
     document.getElementById('cont-eliminar').disabled = valor;
+    document.getElementById('cont-eliminar-confirmar').disabled = valor;
+    document.getElementById('cont-eliminar-cancelar').disabled = valor;
   }
   function ordenarPublicaciones(redActual = red) {
     const disponibles = publicaciones.filter(item => item.redes?.includes(redActual) && item.estado !== 'publicado');
@@ -85,16 +87,19 @@ const contenido = (() => {
       return `<div class="cont-estado ${id}"><span class="cont-estado-top"><span class="cont-estado-titulo">${nombre}</span><span class="cont-estado-icono" aria-hidden="true">${ico(iconosEstado[id], 17)}</span></span><strong>${cantidad}</strong><small>${cantidad === 1 ? 'contenido' : 'contenidos'}</small></div>`;
     }).join('');
     const texto = buscar.value.trim().toLocaleLowerCase('es');
+    const ordenTablero = ordenarTablero();
     const visibles = entradas.filter(item => !texto || [item.titulo, item.marca, item.hook, item.guion].some(valor => String(valor || '').toLocaleLowerCase('es').includes(texto)));
     const crearSeccion = ([id, nombre]) => {
-      const grupo = visibles.filter(item => item.estado === id);
+      const grupoCompleto = ordenTablero.filter(item => item.estado === id);
+      const grupo = grupoCompleto.filter(item => visibles.includes(item));
       const tarjetas = grupo.map(item => {
+        const posicion = grupoCompleto.findIndex(p => p.id === item.id);
         const url = portadas.get(item.portada_path);
         const icono = item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶';
         const detalle = [item.hook, item.guion, item.llamada_accion, item.fecha, item.portada_path].filter(Boolean).length;
         const medio = url ? (item.portada_tipo === 'video' ? `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(url)}" alt="">`) : icono;
         const opciones = estados.map(([valor, etiqueta]) => `<option value="${valor}" ${item.estado === valor ? 'selected' : ''}>${esc(etiqueta)}</option>`).join('');
-        return `<article class="cont-kanban-tarjeta" draggable="true" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong><small>${esc(item.hook || 'Agrega el hook y los detalles cuando quieras')}</small><span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label></article>`;
+        return `<article class="cont-kanban-tarjeta" draggable="true" data-cont-tarjeta="${esc(item.id)}"><button type="button" class="cont-fila" data-cont-editar="${esc(item.id)}"><span class="cont-fila-portada ${esc(item.formato)}">${medio}</span><span class="cont-fila-info"><strong>${esc(item.titulo)}</strong><small>${esc(item.hook || 'Agrega el hook y los detalles cuando quieras')}</small><span class="cont-etiquetas"><b>${esc(formatos[item.formato] || 'Contenido')}</b>${item.redes.map(r => `<i class="${esc(r)}" aria-label="${esc(redes[r] || r)}">${iconosMarca[r] || ''}</i>`).join('')}</span><span class="cont-kanban-fecha">${esc(fechaBonita(item.fecha))} · ${detalle}/5 detalles</span></span></button><label class="cont-kanban-mover"><span class="cont-sr">Cambiar estado de ${esc(item.titulo)}</span><select data-cont-cambiar-estado="${esc(item.id)}">${opciones}</select></label><div class="cont-kanban-orden" role="group" aria-label="Ordenar ${esc(item.titulo)}"><button type="button" data-cont-ordenar="-1" data-id="${esc(item.id)}" aria-label="Subir ${esc(item.titulo)}" title="Subir" ${posicion === 0 ? 'disabled' : ''}>↑</button><button type="button" data-cont-ordenar="1" data-id="${esc(item.id)}" aria-label="Bajar ${esc(item.titulo)}" title="Bajar" ${posicion === grupoCompleto.length - 1 ? 'disabled' : ''}>↓</button></div></article>`;
       }).join('');
       const vacio = texto ? 'Sin resultados en esta etapa.' : id === 'publicado' ? 'Aún no hay contenido publicado.' : 'Aún no hay contenido en esta etapa.';
       return `<section class="cont-grupo cont-kanban-columna ${id}" data-cont-columna="${id}" aria-label="${esc(nombre)}"><div class="cont-grupo-titulo"><span>${esc(nombre)}</span><b>${grupo.length}</b></div><div class="cont-kanban-tarjetas">${tarjetas || `<p class="cont-kanban-vacio">${vacio}</p>`}</div></section>`;
@@ -144,7 +149,7 @@ const contenido = (() => {
       if (carga !== generacion) return;
       publicaciones = resultado.data || [];
       perfiles = { instagram: vacioPerfil(), tiktok: vacioPerfil() };
-      (datosPerfil.data || []).forEach(p => { if (perfiles[p.red]) perfiles[p.red] = { nombre: p.nombre || '', orden: p.orden || [] }; });
+      (datosPerfil.data || []).forEach(p => { if (perfiles[p.red]) perfiles[p.red] = { nombre: p.nombre || '', orden: p.orden || [], orden_kanban: p.orden_kanban || [] }; });
       portadas = imagenes;
       listo = true;
       aviso('');
@@ -184,7 +189,7 @@ const contenido = (() => {
     revocarTemporal();
     archivoPortada.value = '';
     modificado = false;
-    confirmarEliminar = false;
+    confirmar.hidden = true;
   }
   function prepararOrigen(id = null) {
     const origen = formulario.elements.origen;
@@ -200,7 +205,7 @@ const contenido = (() => {
     portadaAnterior = item.portada_path || null;
     tipoPortadaAnterior = item.portada_tipo || 'imagen';
     quitarPortada = false;
-    for (const nombre of ['titulo', 'estado', 'fecha', 'fecha_grabacion', 'marca', 'hook', 'guion', 'llamada_accion']) {
+    for (const nombre of ['titulo', 'estado', 'fecha', 'fecha_grabacion', 'hook', 'guion', 'llamada_accion']) {
       if (!preservarEscrito || !formulario.elements[nombre].value) formulario.elements[nombre].value = item[nombre] || '';
     }
     if (!preservarEscrito || !formulario.dataset.formatoEditado) formulario.elements.formato.value = item.formato || 'video';
@@ -213,7 +218,7 @@ const contenido = (() => {
     portadaAnterior = null;
     tipoPortadaAnterior = 'imagen';
     quitarPortada = false;
-    confirmarEliminar = false;
+    confirmar.hidden = true;
     modificado = false;
     descartar.hidden = true;
     errorForm();
@@ -232,7 +237,7 @@ const contenido = (() => {
     if (!accesoValido()) return;
     const item = publicaciones.find(p => p.id === id);
     if (!item) return;
-    confirmarEliminar = false;
+    confirmar.hidden = true;
     modificado = false;
     descartar.hidden = true;
     errorForm();
@@ -274,7 +279,7 @@ const contenido = (() => {
       const cambios = {
         titulo, redes: seleccionadas, formato: formulario.elements.formato.value,
         estado: formulario.elements.estado.value, fecha: formulario.elements.fecha.value || null,
-        fecha_grabacion: formulario.elements.fecha_grabacion.value || null, marca: formulario.elements.marca.value.trim(),
+        fecha_grabacion: formulario.elements.fecha_grabacion.value || null,
         hook: formulario.elements.hook.value.trim(), guion: formulario.elements.guion.value.trim(),
         llamada_accion: formulario.elements.llamada_accion.value.trim(),
         portada_path: rutaNueva || (quitarPortada ? null : portadaAnterior),
@@ -316,14 +321,18 @@ const contenido = (() => {
       ponerOcupado(false);
     }
   }
+  function pedirEliminar() {
+    if (!accesoValido() || !idEditando) return;
+    confirmar.hidden = false;
+    document.getElementById('cont-eliminar-cancelar').focus();
+  }
+  function cancelarEliminar() {
+    if (ocupado) return;
+    confirmar.hidden = true;
+    document.getElementById('cont-eliminar').focus();
+  }
   async function eliminar() {
     if (!accesoValido()) return;
-    if (!confirmarEliminar) {
-      confirmarEliminar = true;
-      document.getElementById('cont-eliminar').textContent = 'Confirmar eliminación';
-      errorForm('Pulsa “Confirmar eliminación” si deseas eliminar esta idea.');
-      return;
-    }
     const item = publicaciones.find(p => p.id === idEditando);
     if (!item) return;
     ponerOcupado(true);
@@ -338,12 +347,45 @@ const contenido = (() => {
       if (item.portada_path) {
         try { await sb.storage.from('contenido-portadas').remove([item.portada_path]); } catch { /* La idea ya fue eliminada. */ }
       }
-    } catch (error) { errorForm(error?.message || 'No se pudo eliminar.'); ponerOcupado(false); }
+    } catch (error) { confirmar.hidden = true; errorForm(error?.message || 'No se pudo eliminar.'); ponerOcupado(false); }
   }
-  async function guardarPerfil(nuevoPerfil, redActual = red) {
-    const { error } = await sb.from('contenido_perfiles').upsert({ usuario_id: usuario, red: redActual, ...nuevoPerfil }, { onConflict: 'usuario_id,red' });
+  async function guardarPerfil(cambios, redActual = red) {
+    const actual = perfiles[redActual];
+    const datos = { usuario_id: usuario, red: redActual, nombre: actual.nombre, orden: actual.orden, ...cambios };
+    const { error } = await sb.from('contenido_perfiles').upsert(datos, { onConflict: 'usuario_id,red' });
     if (error) throw error;
-    perfiles[redActual] = nuevoPerfil;
+    perfiles[redActual] = { ...actual, ...cambios };
+  }
+  function ordenarTablero(redActual = red) {
+    const posiciones = new Map((perfiles[redActual].orden_kanban || []).map((id, i) => [id, i]));
+    return publicaciones.filter(item => item.redes?.includes(redActual)).slice().sort((a, b) => {
+      const pa = posiciones.has(a.id) ? posiciones.get(a.id) : Infinity;
+      const pb = posiciones.has(b.id) ? posiciones.get(b.id) : Infinity;
+      return pa - pb || String(b.creado_en).localeCompare(String(a.creado_en)) || a.id.localeCompare(b.id);
+    });
+  }
+  async function ordenarIdea(id, direccion) {
+    if (!accesoValido()) return;
+    const redActual = red;
+    const todos = ordenarTablero(redActual);
+    const item = todos.find(p => p.id === id);
+    if (!item) return;
+    const etapa = todos.filter(p => p.estado === item.estado);
+    const indice = etapa.findIndex(p => p.id === id);
+    const destino = indice + direccion;
+    if (destino < 0 || destino >= etapa.length) return;
+    const a = todos.findIndex(p => p.id === id);
+    const b = todos.findIndex(p => p.id === etapa[destino].id);
+    [todos[a], todos[b]] = [todos[b], todos[a]];
+    ponerOcupado(true);
+    try {
+      await guardarPerfil({ orden_kanban: todos.map(p => p.id) }, redActual);
+      aviso('');
+      renderizar();
+    } catch (error) {
+      const faltaColumna = error?.code === 'PGRST204' || error?.code === '42703';
+      aviso(faltaColumna ? 'Para guardar el orden, primero agrega la columna de orden del tablero en Supabase.' : 'No se pudo guardar el orden. Inténtalo de nuevo.');
+    } finally { ponerOcupado(false); }
   }
   async function mover(id, destino) {
     if (!accesoValido()) return;
@@ -353,7 +395,7 @@ const contenido = (() => {
     orden.splice(destino, 0, orden.splice(origen, 1)[0]);
     const redActual = red;
     ponerOcupado(true);
-    try { await guardarPerfil({ ...perfiles[redActual], orden }, redActual); aviso(''); renderizar(); }
+    try { await guardarPerfil({ orden }, redActual); aviso(''); renderizar(); }
     catch (error) { aviso('No se pudo guardar el orden. Inténtalo de nuevo.'); }
     finally { ponerOcupado(false); }
   }
@@ -412,6 +454,8 @@ const contenido = (() => {
   vista.addEventListener('click', event => {
     const btnRed = event.target.closest('[data-cont-red]');
     if (btnRed && accesoValido()) { red = btnRed.dataset.contRed; formularioPerfil.hidden = true; renderizar(); return; }
+    const btnOrdenar = event.target.closest('[data-cont-ordenar]');
+    if (btnOrdenar) { ordenarIdea(btnOrdenar.dataset.id, Number(btnOrdenar.dataset.contOrdenar)); return; }
     const btnEditar = event.target.closest('[data-cont-editar]');
     if (btnEditar) { editar(btnEditar.dataset.contEditar); return; }
     const btnMover = event.target.closest('[data-cont-mover]');
@@ -473,8 +517,10 @@ const contenido = (() => {
   document.getElementById('cont-cerrar').addEventListener('click', () => cerrar());
   document.getElementById('cont-cancelar').addEventListener('click', () => cerrar());
   descartar.addEventListener('click', () => cerrar(true));
-  dialogo.addEventListener('cancel', event => { event.preventDefault(); cerrar(); });
-  document.getElementById('cont-eliminar').addEventListener('click', eliminar);
+  dialogo.addEventListener('cancel', event => { event.preventDefault(); if (!confirmar.hidden) cancelarEliminar(); else cerrar(); });
+  document.getElementById('cont-eliminar').addEventListener('click', pedirEliminar);
+  document.getElementById('cont-eliminar-cancelar').addEventListener('click', cancelarEliminar);
+  document.getElementById('cont-eliminar-confirmar').addEventListener('click', eliminar);
   document.getElementById('cont-reintentar').addEventListener('click', abrir);
   document.getElementById('cont-editar-perfil').addEventListener('click', () => {
     if (!accesoValido()) return;
@@ -489,7 +535,7 @@ const contenido = (() => {
     const redActual = red;
     const nombre = document.getElementById('cont-perfil-input').value.trim().replace(/^@+/, '');
     ponerOcupado(true);
-    try { await guardarPerfil({ ...perfiles[redActual], nombre }, redActual); formularioPerfil.hidden = true; aviso(''); renderizar(); }
+    try { await guardarPerfil({ nombre }, redActual); formularioPerfil.hidden = true; aviso(''); renderizar(); }
     catch (error) { aviso('No se pudo guardar el nombre del perfil. Inténtalo de nuevo.'); }
     finally { ponerOcupado(false); }
   });
