@@ -2573,3 +2573,11 @@ body.login-abierto .login-screen{display:flex;}
   #view-contenido .cont-meta-etiqueta-corta { display:inline; }
   #view-contenido .cont-meta-guardar-icono { display:block; width:17px; height:17px; }
 }
+
+/* Campos de cantidad y botones de guardado compactos. */
+#view-contenido .cont-metas-config #cont-meta-input { flex:0 1 65px; width:65px; max-width:65px; min-width:0; }
+#view-contenido .cont-seguidores #cont-seguidores-input { flex:0 1 115px; width:115px; max-width:115px; min-width:0; }
+#view-contenido .cont-meta-guardar-texto { display:none; }
+#view-contenido .cont-meta-guardar-icono { display:block; }
+#view-contenido .cont-metas-config .cont-meta-guardar,#view-contenido .cont-seguidores .cont-seguidores-guardar { flex:none; width:38px; height:38px; min-height:38px; padding:0; }
+#view-contenido .cont-meta-guardar-icono,#view-contenido .cont-seguidores-guardar svg { display:block; width:17px; height:17px; }
