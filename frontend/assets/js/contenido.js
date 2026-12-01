@@ -22,7 +22,7 @@ const contenido = (() => {
   const iconosEstado = { idea: 'star', desarrollo: 'pencil', listo: 'check', publicado: 'trend' };
   const formatos = { video: 'Video / reel', carrusel: 'Carrusel', foto: 'Foto' };
   const redes = { instagram: 'Instagram', tiktok: 'TikTok' };
-  const vacioPerfil = () => ({ nombre: '', orden: [], orden_kanban: [] });
+  const vacioPerfil = () => ({ nombre: '', orden: [], orden_kanban: [], seguidores_actuales: null });
   let usuario = null;
   let red = 'instagram';
   let publicaciones = [];
@@ -120,6 +120,10 @@ const contenido = (() => {
     document.getElementById('cont-perfil-tabs').innerHTML = red === 'tiktok' ? '<span>▦ VIDEOS</span><span>♡ ME GUSTA</span>' : '<span>▦ PUBLICACIONES</span><span>▶ REELS</span>';
     const nombre = perfiles[red].nombre.trim();
     document.getElementById('cont-perfil-nombre').textContent = nombre ? '@' + nombre.replace(/^@+/, '') : `Tu perfil de ${redes[red]}`;
+    const seguidoresActuales = perfiles[red].seguidores_actuales;
+    const seguidoresTexto = seguidoresActuales == null ? 'Sin registrar' : Number(seguidoresActuales).toLocaleString('es-CO');
+    document.getElementById('cont-perfil-seguidores').textContent = `Seguidores actuales: ${seguidoresTexto}`;
+    document.getElementById('cont-tiktok-seguidores').textContent = seguidoresActuales == null ? '—' : seguidoresTexto;
     const ordenadas = ordenarPublicaciones();
     document.getElementById('cont-perfil-cantidad').textContent = `${ordenadas.length} ${ordenadas.length === 1 ? 'publicación planificada' : 'publicaciones planificadas'}`;
     document.getElementById('cont-cuadricula').innerHTML = ordenadas.length ? ordenadas.map((item, indice) => {
@@ -156,7 +160,7 @@ const contenido = (() => {
       if (carga !== generacion) return;
       publicaciones = resultado.data || [];
       perfiles = { instagram: vacioPerfil(), tiktok: vacioPerfil() };
-      (datosPerfil.data || []).forEach(p => { if (perfiles[p.red]) perfiles[p.red] = { nombre: p.nombre || '', orden: p.orden || [], orden_kanban: p.orden_kanban || [] }; });
+      (datosPerfil.data || []).forEach(p => { if (perfiles[p.red]) perfiles[p.red] = { nombre: p.nombre || '', orden: p.orden || [], orden_kanban: p.orden_kanban || [], seguidores_actuales: p.seguidores_actuales ?? null }; });
       portadas = imagenes;
       listo = true;
       aviso('');
@@ -595,6 +599,8 @@ const contenido = (() => {
     if (!accesoValido()) return;
     formularioPerfil.hidden = false;
     document.getElementById('cont-perfil-input').value = perfiles[red].nombre.replace(/^@+/, '');
+    document.getElementById('cont-perfil-seguidores-input').value = perfiles[red].seguidores_actuales ?? '';
+    document.getElementById('cont-perfil-error').hidden = true;
     document.getElementById('cont-perfil-input').focus();
   });
   document.getElementById('cont-cancelar-perfil').addEventListener('click', () => { formularioPerfil.hidden = true; });
@@ -603,10 +609,20 @@ const contenido = (() => {
     if (!accesoValido()) return;
     const redActual = red;
     const nombre = document.getElementById('cont-perfil-input').value.trim().replace(/^@+/, '');
+    const campo = document.getElementById('cont-perfil-seguidores-input');
+    const errorPerfil = document.getElementById('cont-perfil-error');
+    if (!campo.reportValidity()) return;
+    const seguidores = campo.value === '' ? null : Number(campo.value);
+    if (seguidores !== null && (!Number.isSafeInteger(seguidores) || seguidores < 0 || seguidores > 1000000000)) return;
+    const cambios = { nombre };
+    if (seguidores !== perfiles[redActual].seguidores_actuales) cambios.seguidores_actuales = seguidores;
+    errorPerfil.hidden = true;
     ponerOcupado(true);
-    try { await guardarPerfil({ nombre }, redActual); formularioPerfil.hidden = true; aviso(''); renderizar(); }
-    catch (error) { aviso('No se pudo guardar el nombre del perfil. Inténtalo de nuevo.'); }
-    finally { ponerOcupado(false); }
+    try { await guardarPerfil(cambios, redActual); formularioPerfil.hidden = true; aviso(''); renderizar(); }
+    catch (error) {
+      errorPerfil.hidden = false;
+      errorPerfil.textContent = ['PGRST204','42703'].includes(error?.code) ? 'Falta activar los seguidores actuales en Supabase.' : 'No se pudo guardar el perfil. Inténtalo de nuevo.';
+    } finally { ponerOcupado(false); }
   });
   ponerOcupado(false);
   return { abrir };

@@ -19,6 +19,25 @@ window.contenidoMetricas = (() => {
       .formatToParts(new Date(`${mes}-01T12:00:00Z`));
     return `${partes.find(p => p.type === 'month').value.replace('.', '')} ${partes.find(p => p.type === 'year').value}`;
   }
+  function sincronizarSelectores(mes) {
+    if (!mesValido(mes)) return;
+    const [anio, numeroMes] = mes.split('-').map(Number);
+    const aniosGuardados = [...metas, ...seguidores].map(x => Number(String(x.mes).slice(0, 4))).filter(x => x >= 1 && x <= 9999);
+    const desde = Math.max(1, Math.min(actual.getFullYear() - 10, anio, ...aniosGuardados));
+    const hasta = Math.min(9999, Math.max(actual.getFullYear() + 10, anio, ...aniosGuardados));
+    const meses = Array.from({length:12}, (_, i) => new Intl.DateTimeFormat('es-CO', { month:'long', timeZone:'UTC' }).format(new Date(Date.UTC(2026, i, 1))));
+    for (const [idMes, idAnio] of [['cont-meta-mes','cont-meta-anio'],['cont-seguidores-mes-selector','cont-seguidores-anio']]) {
+      const selectorMes = $(idMes), selectorAnio = $(idAnio);
+      if (!selectorMes.options.length) selectorMes.innerHTML = meses.map((nombre, i) => `<option value="${String(i + 1).padStart(2, '0')}">${nombre.charAt(0).toUpperCase() + nombre.slice(1)}</option>`).join('');
+      const rango = `${desde}:${hasta}`;
+      if (selectorAnio.dataset.rango !== rango) {
+        selectorAnio.innerHTML = Array.from({length:hasta - desde + 1}, (_, i) => `<option value="${desde + i}">${desde + i}</option>`).join('');
+        selectorAnio.dataset.rango = rango;
+      }
+      selectorMes.value = String(numeroMes).padStart(2, '0');
+      selectorAnio.value = String(anio);
+    }
+  }
   function mostrarError(id, estado) {
     const el = $(id);
     const error = estado === 'falta' ? 'Falta activar las estadísticas en Supabase. Ejecuta el SQL de métricas y actualiza la página.' : estado === 'error' ? 'No se pudieron cargar los datos. Actualiza la página para reintentar.' : '';
@@ -27,7 +46,7 @@ window.contenidoMetricas = (() => {
   }
   function renderizar() {
     const mes = mesInput.value;
-    $('cont-seguidores-mes-selector').value = mes;
+    sincronizarSelectores(mes);
     const valido = mesValido(mes);
     const clave = `${usuario || ''}:${red}:${mes}`;
     const nuevo = clave !== claveInputs;
@@ -154,7 +173,14 @@ window.contenidoMetricas = (() => {
     }
   }
   mesInput.addEventListener('change', renderizar);
-  $('cont-seguidores-mes-selector').addEventListener('change', event => { mesInput.value = event.target.value; renderizar(); });
+  for (const [idMes, idAnio] of [['cont-meta-mes','cont-meta-anio'],['cont-seguidores-mes-selector','cont-seguidores-anio']]) {
+    const cambiar = () => {
+      mesInput.value = `${String($(idAnio).value).padStart(4, '0')}-${$(idMes).value}`;
+      renderizar();
+    };
+    $(idMes).addEventListener('change', cambiar);
+    $(idAnio).addEventListener('change', cambiar);
+  }
   $('cont-meta-form').addEventListener('submit', event => guardar(event, 'meta'));
   $('cont-seguidores-form').addEventListener('submit', event => guardar(event, 'seguidores'));
   renderizar();

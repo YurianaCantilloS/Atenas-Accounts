@@ -10,7 +10,7 @@
 <title>Atenas Accounts</title>
 <link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=42">
+<link rel="stylesheet" href="assets/css/main.css?v=43">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
@@ -2106,7 +2106,7 @@
   <div class="cont-aviso" id="cont-aviso" role="status" hidden><span></span><button type="button" id="cont-reintentar">Reintentar</button></div>
   <div class="cont-estados" id="cont-estados" aria-label="Resumen por estado"></div>
   <section class="cont-panel cont-metas" aria-labelledby="cont-meta-titulo">
-    <div class="cont-metas-head"><div><h3 id="cont-meta-titulo">Meta mensual de videos</h3><p>Cuenta los videos marcados como publicados.</p></div><label>Mes <input id="cont-metricas-mes" type="month" aria-label="Mes de estadísticas"></label></div>
+    <div class="cont-metas-head"><div><h3 id="cont-meta-titulo">Meta mensual de videos</h3><p>Cuenta los videos marcados como publicados.</p></div><input id="cont-metricas-mes" type="hidden"><div class="cont-selector-periodo" aria-label="Mes de estadísticas"><label>Mes <select id="cont-meta-mes" aria-label="Mes de la meta"></select></label><label>Año <select id="cont-meta-anio" aria-label="Año de la meta"></select></label></div></div>
     <div class="cont-metas-body"><div class="cont-meta-progreso"><div class="cont-meta-cabecera"><strong id="cont-meta-numero">—</strong><span id="cont-meta-porcentaje">Sin meta</span></div><div class="cont-meta-barra" role="progressbar" aria-label="Progreso de la meta de videos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="cont-meta-barra"></span></div><p id="cont-meta-detalle">Agrega una meta para este mes.</p></div><form id="cont-meta-form" class="cont-metrica-form"><label for="cont-meta-input">Videos que quiero publicar</label><div><input id="cont-meta-input" type="number" inputmode="numeric" min="0" max="10000" step="1" placeholder="Ej. 12" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form></div>
     <p class="cont-metrica-ayuda" id="cont-meta-ayuda">Se usa la fecha de publicación de cada video.</p><p class="cont-metrica-error" id="cont-meta-error" role="status" hidden></p>
   </section>
@@ -2120,9 +2120,9 @@
     <section class="cont-panel cont-perfil">
       <div class="cont-panel-head"><div><h3>Vista previa del perfil</h3><p>Organiza las portadas como quieras</p></div></div>
       <div class="cont-telefono instagram" id="cont-telefono">
-        <div class="cont-perfil-head"><span class="cont-avatar"><img src="assets/img/logo.png" alt=""></span><div><strong id="cont-perfil-nombre">Tu perfil</strong><small id="cont-perfil-cantidad">0 publicaciones planificadas</small></div><button type="button" id="cont-editar-perfil" class="cont-icon-btn" aria-label="Editar nombre del perfil" title="Editar nombre">✎</button></div>
-        <form id="cont-perfil-form" class="cont-perfil-form" hidden><label for="cont-perfil-input">Nombre de usuario</label><div><span>@</span><input id="cont-perfil-input" maxlength="50" placeholder="tu.usuario"><button type="submit" class="cont-btn-primary">Guardar</button><button type="button" id="cont-cancelar-perfil" class="cont-icon-btn" aria-label="Cancelar">×</button></div></form>
-        <div class="cont-tiktok-datos" id="cont-tiktok-datos" hidden><div><b>—</b><span>Siguiendo</span></div><div><b>—</b><span>Seguidores</span></div><div><b>—</b><span>Me gusta</span></div><p>Vista previa de tu perfil</p></div>
+        <div class="cont-perfil-head"><span class="cont-avatar"><img src="assets/img/logo.png" alt=""></span><div><strong id="cont-perfil-nombre">Tu perfil</strong><small id="cont-perfil-cantidad">0 publicaciones planificadas</small><small id="cont-perfil-seguidores" class="cont-perfil-seguidores">Seguidores actuales: sin registrar</small></div><button type="button" id="cont-editar-perfil" class="cont-icon-btn" aria-label="Editar perfil" title="Editar perfil">✎</button></div>
+        <form id="cont-perfil-form" class="cont-perfil-form" hidden><label for="cont-perfil-input">Nombre de usuario</label><div class="cont-perfil-campo"><span>@</span><input id="cont-perfil-input" maxlength="50" placeholder="tu.usuario"></div><label for="cont-perfil-seguidores-input">Seguidores actuales</label><div class="cont-perfil-campo"><input id="cont-perfil-seguidores-input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="Ej. 8240"></div><p id="cont-perfil-error" class="cont-metrica-error" role="alert" hidden></p><div class="cont-perfil-acciones"><button type="submit" class="cont-btn-primary">Guardar</button><button type="button" id="cont-cancelar-perfil" class="cont-btn-soft">Cancelar</button></div></form>
+        <div class="cont-tiktok-datos" id="cont-tiktok-datos" hidden><div><b>—</b><span>Siguiendo</span></div><div><b id="cont-tiktok-seguidores">—</b><span>Seguidores</span></div><div><b>—</b><span>Me gusta</span></div><p>Vista previa de tu perfil</p></div>
         <div class="cont-perfil-tabs" id="cont-perfil-tabs"><span>▦ PUBLICACIONES</span><span>▶ VIDEOS</span></div>
         <div id="cont-cuadricula" class="cont-cuadricula"></div>
         <p class="cont-arrastrar-ayuda">Arrastra el asa o usa las flechas para ordenar.</p>
@@ -2130,7 +2130,7 @@
     </section>
     <section class="cont-panel cont-seguidores" aria-labelledby="cont-seguidores-titulo">
       <div class="cont-panel-head"><div><h3 id="cont-seguidores-titulo">Seguidores</h3><p>Anota con cuántos seguidores empiezas cada mes.</p></div></div>
-      <div class="cont-seguidores-body"><label class="cont-seguidores-fecha" for="cont-seguidores-mes-selector">Mes <input id="cont-seguidores-mes-selector" type="month"></label><div class="cont-seguidores-resumen"><div><span id="cont-seguidores-mes">Mes seleccionado</span><strong id="cont-seguidores-total">—</strong></div><span class="cont-seguidores-cambio" id="cont-seguidores-cambio">Sin comparación</span></div><form id="cont-seguidores-form" class="cont-metrica-form"><label for="cont-seguidores-input">Seguidores al comenzar el mes</label><div><input id="cont-seguidores-input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="Ej. 2500" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form><div id="cont-seguidores-historial" class="cont-seguidores-historial"></div><p class="cont-metrica-ayuda">Cada barra muestra los seguidores al iniciar ese mes.</p><p class="cont-metrica-error" id="cont-seguidores-error" role="status" hidden></p></div>
+      <div class="cont-seguidores-body"><div class="cont-selector-periodo cont-seguidores-fecha" aria-label="Mes de seguidores"><label>Mes <select id="cont-seguidores-mes-selector" aria-label="Mes de seguidores"></select></label><label>Año <select id="cont-seguidores-anio" aria-label="Año de seguidores"></select></label></div><div class="cont-seguidores-resumen"><div><span id="cont-seguidores-mes">Mes seleccionado</span><strong id="cont-seguidores-total">—</strong></div><span class="cont-seguidores-cambio" id="cont-seguidores-cambio">Sin comparación</span></div><form id="cont-seguidores-form" class="cont-metrica-form"><label for="cont-seguidores-input">Seguidores al comenzar el mes</label><div><input id="cont-seguidores-input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="Ej. 2500" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form><div id="cont-seguidores-historial" class="cont-seguidores-historial"></div><p class="cont-metrica-ayuda">Cada barra muestra los seguidores al iniciar ese mes.</p><p class="cont-metrica-error" id="cont-seguidores-error" role="status" hidden></p></div>
     </section>
     </div>
   </div>
@@ -2474,7 +2474,7 @@
 <script src="assets/js/utils.js?v=9"></script>
 <script src="assets/js/app.js?v=16"></script>
 <script src="assets/js/proyeccion.js?v=22"></script>
-<script src="assets/js/contenido.js?v=10"></script>
-<script src="assets/js/contenido-metricas.js?v=2"></script>
+<script src="assets/js/contenido.js?v=11"></script>
+<script src="assets/js/contenido-metricas.js?v=3"></script>
 </body>
 </html>
