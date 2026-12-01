@@ -2405,3 +2405,45 @@ body.login-abierto .login-screen{display:flex;}
   #view-contenido .cont-metrica-form button { min-height:44px; }
   #view-contenido .cont-lateral { gap:12px; }
 }
+
+/* Indicadores más compactos, títulos más claros y seguimiento por mes. */
+#view-contenido .cont-estados { grid-template-columns:repeat(4,minmax(0,235px)); }
+#view-contenido .cont-estado { min-height:105px; padding:12px 14px; gap:4px; }
+#view-contenido .cont-estado .cont-estado-titulo { font-size:.94rem; line-height:1.22; letter-spacing:0; }
+.kpi-label,.caja-kpi-label { font-size:14px; }
+.kpi-card.kpi-premium .kpi-label { font-size:14px; letter-spacing:.025em; }
+#view-proyeccion .proy-plan-item .proy-kpi-cabecera > span:first-child { font-size:.9rem; }
+#view-contenido .cont-metas { max-width:950px; padding:12px 15px; border-color:color-mix(in srgb,var(--accent) 30%,var(--borde)); background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 15%,var(--surface)),color-mix(in srgb,var(--celeste-dark) 12%,var(--surface))); }
+#view-contenido .cont-metas-head { gap:8px; }
+#view-contenido .cont-metas-head h3 { font-size:.93rem; }
+#view-contenido .cont-metas-head p { font-size:.72rem; margin-top:2px; }
+#view-contenido .cont-metas-head label { font-size:.73rem; }
+#view-contenido .cont-metas-head input { width:155px; padding:6px 8px; font-size:.75rem; }
+#view-contenido .cont-metas-body { grid-template-columns:minmax(0,1fr) minmax(150px,215px); gap:14px; margin-top:10px; }
+#view-contenido .cont-meta-cabecera strong { font-size:1.08rem; }
+#view-contenido .cont-meta-barra { height:8px; margin-top:6px; }
+#view-contenido .cont-meta-progreso p,#view-contenido .cont-metrica-ayuda { font-size:.7rem; margin-top:6px; }
+#view-contenido .cont-metrica-form input { flex:0 1 130px; width:100%; min-height:0; padding:7px 9px; font-size:.8rem; }
+#view-contenido .cont-metrica-form button { padding:7px 11px; font-size:.75rem; }
+#view-contenido .cont-seguidores-historial h4 { margin:15px 0 8px; }
+#view-contenido .cont-seguidores-historial .cont-seguidores-grafico { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; height:150px; padding:0; border:0; text-transform:none; }
+#view-contenido .cont-seguidores-historial .cont-seguidores-columna { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-width:0; gap:4px; padding:0; border:0; }
+#view-contenido .cont-seguidores-cifra { max-width:100%; overflow:hidden; text-overflow:ellipsis; color:var(--texto); font-size:.62rem; font-weight:700; white-space:nowrap; }
+#view-contenido .cont-seguidores-espacio { display:flex; align-items:flex-end; justify-content:center; width:100%; height:92px; border-bottom:1px solid var(--borde); }
+#view-contenido .cont-seguidores-barra { display:block; width:min(65%,28px); border-radius:5px 5px 0 0; background:linear-gradient(180deg,var(--accent),var(--fucsia)); }
+#view-contenido .cont-seguidores-barra.sin-dato { background:transparent; }
+#view-contenido .cont-seguidores-etiqueta { max-width:100%; overflow:hidden; color:var(--gris-80); text-align:center; text-overflow:ellipsis; text-transform:capitalize; white-space:nowrap; font-size:.62rem; }
+#view-contenido .cont-seguidores-vacio { color:var(--gris-80); font-size:.75rem; margin:15px 0 0; }
+@media(max-width:650px) {
+  #view-contenido .cont-estados { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #view-contenido .cont-estado { min-height:98px; }
+  #view-contenido .cont-estado .cont-estado-titulo { font-size:.87rem; }
+  #view-contenido .cont-metas { padding:12px; }
+  #view-contenido .cont-metas-body { grid-template-columns:minmax(0,1fr); gap:10px; }
+  #view-contenido .cont-metas-head input,#view-contenido .cont-metrica-form input { min-height:40px; font-size:16px; }
+  #view-contenido .cont-metrica-form button { min-height:40px; }
+}
+#view-contenido .cont-seguidores-fecha { display:flex; justify-content:flex-end; align-items:center; gap:7px; margin-bottom:10px; color:var(--gris-80); font-size:.74rem; font-weight:700; }
+#view-contenido .cont-seguidores-fecha input { width:155px; min-width:0; padding:6px 8px; border:1px solid var(--borde); border-radius:9px; background:var(--surface); color:var(--texto); font:inherit; font-size:.75rem; }
+@media(max-width:650px) { #view-contenido .cont-seguidores-fecha input { min-height:40px; font-size:16px; } }
+#view-contenido .cont-seguidores-valores summary { margin-top:9px; color:var(--accent); font-size:.73rem; font-weight:700; cursor:pointer; }

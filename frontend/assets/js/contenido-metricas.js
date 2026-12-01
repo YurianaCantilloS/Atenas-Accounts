@@ -14,6 +14,11 @@ window.contenidoMetricas = (() => {
     const [anio, numeroMes] = mes.split('-').map(Number);
     return numeroMes === 1 ? `${anio - 1}-12` : `${anio}-${String(numeroMes - 1).padStart(2, '0')}`;
   }
+  function mesCorto(mes) {
+    const partes = new Intl.DateTimeFormat('es-CO', { month:'short', year:'2-digit', timeZone:'UTC' })
+      .formatToParts(new Date(`${mes}-01T12:00:00Z`));
+    return `${partes.find(p => p.type === 'month').value.replace('.', '')} ${partes.find(p => p.type === 'year').value}`;
+  }
   function mostrarError(id, estado) {
     const el = $(id);
     const error = estado === 'falta' ? 'Falta activar las estadísticas en Supabase. Ejecuta el SQL de métricas y actualiza la página.' : estado === 'error' ? 'No se pudieron cargar los datos. Actualiza la página para reintentar.' : '';
@@ -22,6 +27,7 @@ window.contenidoMetricas = (() => {
   }
   function renderizar() {
     const mes = mesInput.value;
+    $('cont-seguidores-mes-selector').value = mes;
     const valido = mesValido(mes);
     const clave = `${usuario || ''}:${red}:${mes}`;
     const nuevo = clave !== claveInputs;
@@ -55,17 +61,37 @@ window.contenidoMetricas = (() => {
     const cambio = $('cont-seguidores-cambio');
     cambio.classList.remove('sube','baja');
     if (!segDisponible) cambio.textContent = estadoSeguidores === 'cargando' ? 'Cargando…' : 'Sin datos';
-    else if (!dato) cambio.textContent = 'Agrega el total del mes';
+    else if (!dato) cambio.textContent = 'Agrega el inicio del mes';
     else if (!anterior) cambio.textContent = 'Sin datos del mes anterior';
     else {
       const diferencia = dato.seguidores - anterior.seguidores;
       const porcentajeCambio = anterior.seguidores > 0 ? ` (${diferencia > 0 ? '+' : ''}${(diferencia / anterior.seguidores * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })}%)` : '';
-      cambio.textContent = `${diferencia > 0 ? '+' : diferencia < 0 ? '−' : ''}${numero(Math.abs(diferencia))}${porcentajeCambio} vs. mes anterior`;
+      cambio.textContent = `${diferencia > 0 ? '+' : diferencia < 0 ? '−' : ''}${numero(Math.abs(diferencia))}${porcentajeCambio} vs. inicio del mes anterior`;
       if (diferencia > 0) cambio.classList.add('sube');
       if (diferencia < 0) cambio.classList.add('baja');
     }
-    const historial = segDisponible && valido ? seguidores.filter(x => x.red === red && x.mes <= `${mes}-01`).sort((a,b) => b.mes.localeCompare(a.mes)).slice(0, 6) : [];
-    $('cont-seguidores-historial').innerHTML = historial.length ? `<h4>Últimos registros</h4>${historial.map(x => `<div><span>${mesNombre(x.mes.slice(0,7))}</span><strong>${numero(x.seguidores)}</strong></div>`).join('')}` : '';
+    const periodos = [];
+    if (segDisponible && valido) {
+      let periodo = mes;
+      for (let i = 0; i < 6 && mesValido(periodo); i++) {
+        periodos.unshift(periodo);
+        periodo = mesAnterior(periodo);
+      }
+    }
+    const puntos = periodos.map(periodo => ({
+      mes: periodo,
+      dato: seguidores.find(x => x.red === red && x.mes === `${periodo}-01`)
+    }));
+    const registrados = puntos.filter(p => p.dato);
+    const maximo = Math.max(1, ...registrados.map(p => Number(p.dato.seguidores)));
+    $('cont-seguidores-historial').innerHTML = registrados.length ?
+      `<h4>Seguidores al iniciar cada mes</h4><div class="cont-seguidores-grafico" role="list" aria-label="Seguidores al inicio de los últimos seis meses">${puntos.map(({mes: periodo, dato: punto}) => {
+        const etiqueta = mesNombre(periodo);
+        const cantidad = punto ? numero(punto.seguidores) : 'Sin registro';
+        const altura = punto && punto.seguidores > 0 ? Math.max(4, punto.seguidores / maximo * 100) : 0;
+        return `<div class="cont-seguidores-columna" role="listitem" aria-label="${etiqueta}: ${cantidad}"><span class="cont-seguidores-cifra">${punto ? cantidad : '—'}</span><span class="cont-seguidores-espacio"><span class="cont-seguidores-barra${punto ? '' : ' sin-dato'}" style="height:${altura}%"></span></span><span class="cont-seguidores-etiqueta">${mesCorto(periodo)}</span></div>`;
+      }).join('')}</div><details class="cont-seguidores-valores"><summary>Ver valores</summary>${registrados.map(({mes: periodo, dato: punto}) => `<div><span>${mesNombre(periodo)}</span><strong>${numero(punto.seguidores)}</strong></div>`).join('')}</details>` : '<p class="cont-seguidores-vacio">Los meses que registres aparecerán aquí.</p>';
+
   }
   async function iniciar(nuevoUsuario) {
     const version = ++carga;
@@ -128,6 +154,7 @@ window.contenidoMetricas = (() => {
     }
   }
   mesInput.addEventListener('change', renderizar);
+  $('cont-seguidores-mes-selector').addEventListener('change', event => { mesInput.value = event.target.value; renderizar(); });
   $('cont-meta-form').addEventListener('submit', event => guardar(event, 'meta'));
   $('cont-seguidores-form').addEventListener('submit', event => guardar(event, 'seguidores'));
   renderizar();

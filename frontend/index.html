@@ -10,7 +10,7 @@
 <title>Atenas Accounts</title>
 <link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Great+Vibes&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=41">
+<link rel="stylesheet" href="assets/css/main.css?v=42">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
@@ -2129,8 +2129,8 @@
       </div>
     </section>
     <section class="cont-panel cont-seguidores" aria-labelledby="cont-seguidores-titulo">
-      <div class="cont-panel-head"><div><h3 id="cont-seguidores-titulo">Seguidores</h3><p>Registra el total de cada mes para ver cómo cambia.</p></div></div>
-      <div class="cont-seguidores-body"><div class="cont-seguidores-resumen"><div><span id="cont-seguidores-mes">Mes seleccionado</span><strong id="cont-seguidores-total">—</strong></div><span class="cont-seguidores-cambio" id="cont-seguidores-cambio">Sin comparación</span></div><form id="cont-seguidores-form" class="cont-metrica-form"><label for="cont-seguidores-input">Total de seguidores en este mes</label><div><input id="cont-seguidores-input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="Ej. 2500" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form><div id="cont-seguidores-historial" class="cont-seguidores-historial"></div><p class="cont-metrica-ayuda">Datos que ingresas manualmente para la red seleccionada.</p><p class="cont-metrica-error" id="cont-seguidores-error" role="status" hidden></p></div>
+      <div class="cont-panel-head"><div><h3 id="cont-seguidores-titulo">Seguidores</h3><p>Anota con cuántos seguidores empiezas cada mes.</p></div></div>
+      <div class="cont-seguidores-body"><label class="cont-seguidores-fecha" for="cont-seguidores-mes-selector">Mes <input id="cont-seguidores-mes-selector" type="month"></label><div class="cont-seguidores-resumen"><div><span id="cont-seguidores-mes">Mes seleccionado</span><strong id="cont-seguidores-total">—</strong></div><span class="cont-seguidores-cambio" id="cont-seguidores-cambio">Sin comparación</span></div><form id="cont-seguidores-form" class="cont-metrica-form"><label for="cont-seguidores-input">Seguidores al comenzar el mes</label><div><input id="cont-seguidores-input" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="Ej. 2500" required><button type="submit" class="cont-btn-primary">Guardar</button></div></form><div id="cont-seguidores-historial" class="cont-seguidores-historial"></div><p class="cont-metrica-ayuda">Cada barra muestra los seguidores al iniciar ese mes.</p><p class="cont-metrica-error" id="cont-seguidores-error" role="status" hidden></p></div>
     </section>
     </div>
   </div>
@@ -2475,6 +2475,6 @@
 <script src="assets/js/app.js?v=16"></script>
 <script src="assets/js/proyeccion.js?v=22"></script>
 <script src="assets/js/contenido.js?v=10"></script>
-<script src="assets/js/contenido-metricas.js?v=1"></script>
+<script src="assets/js/contenido-metricas.js?v=2"></script>
 </body>
 </html>
