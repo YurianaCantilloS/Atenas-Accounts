@@ -76,6 +76,7 @@ window.contenidoMetricas = (() => {
     $('cont-meta-barra').parentElement.setAttribute('aria-valuenow', String(Math.min(100, porcentaje || 0)));
     $('cont-meta-detalle').textContent = !metaDisponible ? (estadoMetas === 'cargando' ? 'Cargando meta…' : 'No hay datos disponibles.') : porcentaje === null ? 'Agrega una meta para este mes.' : videos >= meta.meta ? '¡Meta alcanzada!' : `Te ${meta.meta - videos === 1 ? 'falta' : 'faltan'} ${numero(meta.meta - videos)} ${meta.meta - videos === 1 ? 'video' : 'videos'} para tu meta.`;
     $('cont-meta-ayuda').textContent = 'Se cuentan videos publicados según su fecha de publicación.' + (sinFecha ? ` Hay ${numero(sinFecha)} ${sinFecha === 1 ? 'video publicado sin fecha' : 'videos publicados sin fecha'}; agrega la fecha para incluirlos.` : '');
+    $('cont-meta-ayuda').dataset.contAdvertencia = String(sinFecha > 0);
 
     $('cont-seguidores-mes').textContent = valido ? `${red === 'instagram' ? 'Instagram' : 'TikTok'} · ${mesNombre(mes)}` : 'Selecciona un mes';
     $('cont-seguidores-total').textContent = segDisponible && dato ? numero(dato.seguidores) : '—';
