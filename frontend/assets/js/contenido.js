@@ -120,10 +120,7 @@ const contenido = (() => {
     document.getElementById('cont-perfil-tabs').innerHTML = red === 'tiktok' ? '<span>▦ VIDEOS</span><span>♡ ME GUSTA</span>' : '<span>▦ PUBLICACIONES</span><span>▶ REELS</span>';
     const nombre = perfiles[red].nombre.trim();
     document.getElementById('cont-perfil-nombre').textContent = nombre ? '@' + nombre.replace(/^@+/, '') : `Tu perfil de ${redes[red]}`;
-    const seguidoresActuales = perfiles[red].seguidores_actuales;
-    const seguidoresTexto = seguidoresActuales == null ? 'Sin registrar' : Number(seguidoresActuales).toLocaleString('es-CO');
-    document.getElementById('cont-perfil-seguidores').textContent = `Seguidores actuales: ${seguidoresTexto}`;
-    document.getElementById('cont-tiktok-seguidores').textContent = seguidoresActuales == null ? '—' : seguidoresTexto;
+    pintarSeguidoresPerfil();
     const ordenadas = ordenarPublicaciones();
     document.getElementById('cont-perfil-cantidad').textContent = `${ordenadas.length} ${ordenadas.length === 1 ? 'publicación planificada' : 'publicaciones planificadas'}`;
     document.getElementById('cont-cuadricula').innerHTML = ordenadas.length ? ordenadas.map((item, indice) => {
@@ -132,6 +129,18 @@ const contenido = (() => {
       return `<article class="cont-cuadro ${esc(item.formato)}" data-cont-cuadro="${esc(item.id)}"><button type="button" class="cont-cuadro-abrir" data-cont-editar="${esc(item.id)}" aria-label="Abrir ${esc(item.titulo)}">${medio}<b class="cont-cuadro-tipo">${item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶'}</b>${item.fecha ? `<small>${esc(fechaBonita(item.fecha))}</small>` : ''}</button><div class="cont-orden-controles"><button type="button" data-cont-mover="-1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} antes" ${indice === 0 ? 'disabled' : ''}>‹</button><button type="button" class="cont-agarrar" data-cont-agarrar="${esc(item.id)}" aria-label="Arrastrar ${esc(item.titulo)}" title="Arrastrar para ordenar">⠿</button><button type="button" data-cont-mover="1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} después" ${indice === ordenadas.length - 1 ? 'disabled' : ''}>›</button></div></article>`;
     }).join('') : '<p class="cont-cuadricula-vacia">Aquí verás las publicaciones que aún estás preparando.</p>';
   }
+  function pintarSeguidoresPerfil() {
+    const valor = perfiles[red].seguidores_actuales;
+    const texto = valor == null ? 'Sin registrar' : Number(valor).toLocaleString('es-CO');
+    document.getElementById('cont-perfil-seguidores').textContent = `Seguidores actuales: ${texto}`;
+    document.getElementById('cont-tiktok-seguidores').textContent = valor == null ? '—' : texto;
+  }
+  window.addEventListener('contenido:seguidores-sincronizados', event => {
+    const { usuario: dueno, red: redActual, seguidores } = event.detail || {};
+    if (!usuario || dueno !== usuario || !perfiles[redActual] || !Number.isSafeInteger(seguidores) || seguidores < 0) return;
+    perfiles[redActual].seguidores_actuales = seguidores;
+    if (redActual === red) pintarSeguidoresPerfil();
+  });
   async function cargarPortadas(items) {
     const rutas = [...new Set(items.map(item => item.portada_path).filter(Boolean))];
     if (!rutas.length) return new Map();

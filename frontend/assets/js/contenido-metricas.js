@@ -148,7 +148,7 @@ window.contenidoMetricas = (() => {
     if (!Number.isSafeInteger(valor) || valor < 0 || valor > (esMeta ? 10000 : 1000000000)) return;
     const userActual = usuario, redActual = red, mes = `${mesInput.value}-01`, version = carga;
     if (esMeta) guardandoMeta = true; else guardandoSeguidores = true;
-    let guardado = false;
+    let guardado = false, avisoSincronizacion = '';
     renderizar();
     try {
       const registro = { usuario_id:userActual, red:redActual, mes, [esMeta ? 'meta' : 'seguidores']:valor };
@@ -159,7 +159,19 @@ window.contenidoMetricas = (() => {
       const i = lista.findIndex(x => x.red === redActual && x.mes === mes);
       if (i < 0) lista.push(registro); else lista[i] = registro;
       guardado = true;
-      showToast(esMeta ? '✅ Meta guardada' : '✅ Seguidores guardados');
+      if (!esMeta) {
+        // El trigger guarda el total en el perfil en la misma transacción.
+        try {
+          const perfil = await sb.from('contenido_perfiles').select('seguidores_actuales')
+            .eq('usuario_id', userActual).eq('red', redActual).maybeSingle();
+          if (perfil.error || !perfil.data || perfil.data.seguidores_actuales !== valor) throw perfil.error || new Error('sin sincronizar');
+          if (version === carga && usuario === userActual)
+            window.dispatchEvent(new CustomEvent('contenido:seguidores-sincronizados', { detail:{ usuario:userActual, red:redActual, seguidores:valor } }));
+        } catch {
+          avisoSincronizacion = 'El total mensual se guardó, pero no se actualizó la vista previa. Activa la sincronización en Supabase e inténtalo de nuevo.';
+        }
+      }
+      if (version === carga && usuario === userActual) showToast(esMeta ? '✅ Meta guardada' : '✅ Seguidores guardados');
     } catch (error) {
       if (version === carga && usuario === userActual) {
         const el = $(esMeta ? 'cont-meta-error' : 'cont-seguidores-error');
@@ -171,7 +183,13 @@ window.contenidoMetricas = (() => {
       if (version === carga && usuario === userActual) {
         $(esMeta ? 'cont-meta-input' : 'cont-seguidores-input').disabled = false;
         $(esMeta ? 'cont-meta-form' : 'cont-seguidores-form').querySelector('button').disabled = false;
-        if (guardado) renderizar();
+        if (guardado) {
+          renderizar();
+          if (avisoSincronizacion) {
+            const aviso = $('cont-seguidores-error');
+            aviso.hidden = false; aviso.textContent = avisoSincronizacion;
+          }
+        }
       }
     }
   }
