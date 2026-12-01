@@ -68,7 +68,7 @@ const contenido = (() => {
     document.getElementById('cont-eliminar-cancelar').disabled = valor;
   }
   function ordenarPublicaciones(redActual = red) {
-    const disponibles = publicaciones.filter(item => item.redes?.includes(redActual) && item.estado !== 'publicado');
+    const disponibles = publicaciones.filter(item => item.redes?.includes(redActual));
     const orden = perfiles[redActual].orden || [];
     const posiciones = new Map(orden.map((id, i) => [id, i]));
     return disponibles.slice().sort((a, b) => {
@@ -87,7 +87,12 @@ const contenido = (() => {
     return !mes || !fecha || String(fecha).slice(0, 7) === mes;
   }
   function publicacionesVista(redActual = red) {
-    return ordenarPublicaciones(redActual).filter(correspondeAlMes);
+    const mes = mesSeleccionado();
+    return ordenarPublicaciones(redActual).filter(item => {
+      // Las publicaciones ya realizadas permanecen en el perfil durante los meses siguientes.
+      if (item.estado === 'publicado') return !mes || !item.fecha || String(item.fecha).slice(0, 7) <= mes;
+      return correspondeAlMes(item);
+    });
   }
   function fechaLocalHoy() {
     const ahora = new Date();
@@ -139,12 +144,12 @@ const contenido = (() => {
     document.getElementById('cont-perfil-nombre').textContent = nombre ? '@' + nombre.replace(/^@+/, '') : `Tu perfil de ${redes[red]}`;
     pintarSeguidoresPerfil();
     const ordenadas = publicacionesVista();
-    document.getElementById('cont-perfil-cantidad').textContent = `${ordenadas.length} ${ordenadas.length === 1 ? 'publicación planificada' : 'publicaciones planificadas'}`;
+    document.getElementById('cont-perfil-cantidad').textContent = `${ordenadas.length} ${ordenadas.length === 1 ? 'publicación' : 'publicaciones'} en la vista previa`;
     document.getElementById('cont-cuadricula').innerHTML = ordenadas.length ? ordenadas.map((item, indice) => {
       const url = portadas.get(item.portada_path);
       const medio = url ? (item.portada_tipo === 'video' ? `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(url)}" alt="">`) : `<span>${esc(item.titulo)}</span>`;
-      return `<article class="cont-cuadro ${esc(item.formato)}" data-cont-cuadro="${esc(item.id)}"><button type="button" class="cont-cuadro-abrir" data-cont-editar="${esc(item.id)}" aria-label="Abrir ${esc(item.titulo)}">${medio}<b class="cont-cuadro-tipo">${item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶'}</b>${item.fecha ? `<small>${esc(fechaBonita(item.fecha))}</small>` : ''}</button><div class="cont-orden-controles"><button type="button" data-cont-mover="-1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} antes" ${indice === 0 ? 'disabled' : ''}>‹</button><button type="button" class="cont-agarrar" data-cont-agarrar="${esc(item.id)}" aria-label="Arrastrar ${esc(item.titulo)}" title="Arrastrar para ordenar">⠿</button><button type="button" data-cont-mover="1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} después" ${indice === ordenadas.length - 1 ? 'disabled' : ''}>›</button></div></article>`;
-    }).join('') : '<p class="cont-cuadricula-vacia">Aquí verás las publicaciones que aún estás preparando.</p>';
+      return `<article class="cont-cuadro ${esc(item.formato)}${item.estado === 'publicado' ? ' cont-cuadro-publicado' : ''}" data-cont-cuadro="${esc(item.id)}"><button type="button" class="cont-cuadro-abrir" data-cont-editar="${esc(item.id)}" aria-label="Abrir ${esc(item.titulo)}${item.estado === 'publicado' ? ' — publicado' : ''}">${medio}${item.estado === 'publicado' ? '<span class="cont-cuadro-estado">Publicado</span>' : ''}<b class="cont-cuadro-tipo">${item.formato === 'carrusel' ? '▣' : item.formato === 'foto' ? '✦' : '▶'}</b>${item.fecha ? `<small>${esc(fechaBonita(item.fecha))}</small>` : ''}</button><div class="cont-orden-controles"><button type="button" data-cont-mover="-1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} antes" ${indice === 0 ? 'disabled' : ''}>‹</button><button type="button" class="cont-agarrar" data-cont-agarrar="${esc(item.id)}" aria-label="Arrastrar ${esc(item.titulo)}" title="Arrastrar para ordenar">⠿</button><button type="button" data-cont-mover="1" data-id="${esc(item.id)}" aria-label="Mover ${esc(item.titulo)} después" ${indice === ordenadas.length - 1 ? 'disabled' : ''}>›</button></div></article>`;
+    }).join('') : '<p class="cont-cuadricula-vacia">Aquí verás tus publicaciones del perfil.</p>';
   }
   function pintarSeguidoresPerfil() {
     const valor = perfiles[red].seguidores_actuales;

@@ -2581,3 +2581,8 @@ body.login-abierto .login-screen{display:flex;}
 #view-contenido .cont-meta-guardar-icono { display:block; }
 #view-contenido .cont-metas-config .cont-meta-guardar,#view-contenido .cont-seguidores .cont-seguidores-guardar { flex:none; width:38px; height:38px; min-height:38px; padding:0; }
 #view-contenido .cont-meta-guardar-icono,#view-contenido .cont-seguidores-guardar svg { display:block; width:17px; height:17px; }
+
+/* Las publicaciones realizadas se distinguen dentro de la vista previa. */
+#view-contenido .cont-cuadro-publicado::after { content:''; position:absolute; inset:1px; z-index:2; border:3px solid #22c55e; box-shadow:inset 0 0 0 1px rgba(255,255,255,.8); pointer-events:none; }
+#view-contenido .cont-cuadro-estado { position:absolute; z-index:3; top:6px; left:6px; max-width:calc(100% - 26px); padding:3px 6px; border-radius:6px; background:#157a42; color:#fff; font-size:.6rem; font-weight:800; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 5px #0005; }
+#view-contenido .cont-cuadro-publicado .cont-cuadro-tipo { z-index:3; }
