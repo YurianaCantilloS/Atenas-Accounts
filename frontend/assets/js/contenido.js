@@ -191,25 +191,16 @@ const contenido = (() => {
     modificado = false;
     confirmar.hidden = true;
   }
-  function prepararOrigen(id = null) {
-    const origen = formulario.elements.origen;
-    const ideas = publicaciones.filter(p => p.estado === 'idea' && p.redes.includes(red));
-    const actual = publicaciones.find(p => p.id === id);
-    if (actual && !ideas.some(p => p.id === actual.id)) ideas.unshift(actual);
-    origen.innerHTML = '<option value="">Crear desde cero</option>' + ideas.map(p => `<option value="${esc(p.id)}">${esc(p.titulo)}</option>`).join('');
-    origen.value = id || '';
-    origen.disabled = !!id;
-  }
-  function rellenar(item, preservarEscrito = false) {
+  function rellenar(item) {
     idEditando = item.id;
     portadaAnterior = item.portada_path || null;
     tipoPortadaAnterior = item.portada_tipo || 'imagen';
     quitarPortada = false;
     for (const nombre of ['titulo', 'estado', 'fecha', 'fecha_grabacion', 'hook', 'guion', 'llamada_accion']) {
-      if (!preservarEscrito || !formulario.elements[nombre].value) formulario.elements[nombre].value = item[nombre] || '';
+      formulario.elements[nombre].value = item[nombre] || '';
     }
-    if (!preservarEscrito || !formulario.dataset.formatoEditado) formulario.elements.formato.value = item.formato || 'video';
-    formulario.querySelectorAll('[name=redes]').forEach(input => { input.checked = item.redes.includes(input.value) || (preservarEscrito && input.checked); });
+    formulario.elements.formato.value = item.formato || 'video';
+    formulario.querySelectorAll('[name=redes]').forEach(input => { input.checked = item.redes.includes(input.value); });
     if (!archivoPortada.files[0]) cambiarPortada(portadas.get(portadaAnterior), tipoPortadaAnterior);
   }
   function nuevaIdea() {
@@ -224,9 +215,7 @@ const contenido = (() => {
     errorForm();
     revocarTemporal();
     formulario.reset();
-    delete formulario.dataset.formatoEditado;
     formulario.querySelector(`[name=redes][value=${red}]`).checked = true;
-    prepararOrigen();
     document.getElementById('cont-dialogo-titulo').textContent = 'Nuevo plan';
     document.getElementById('cont-eliminar').hidden = true;
     cambiarPortada(null);
@@ -243,9 +232,7 @@ const contenido = (() => {
     errorForm();
     revocarTemporal();
     formulario.reset();
-    delete formulario.dataset.formatoEditado;
     rellenar(item);
-    prepararOrigen(id);
     document.getElementById('cont-dialogo-titulo').textContent = 'Editar plan';
     document.getElementById('cont-eliminar').hidden = false;
     document.getElementById('cont-eliminar').textContent = 'Eliminar';
@@ -490,21 +477,8 @@ const contenido = (() => {
   formulario.addEventListener('submit', guardarDetalle);
   formulario.addEventListener('input', event => {
     modificado = true;
-    if (event.target.name === 'formato') formulario.dataset.formatoEditado = '1';
   });
   formulario.addEventListener('change', () => { modificado = true; });
-  formulario.elements.origen.addEventListener('change', () => {
-    const item = publicaciones.find(p => p.id === formulario.elements.origen.value);
-    if (item) {
-      rellenar(item, true);
-    } else {
-      idEditando = null;
-      portadaAnterior = null;
-      tipoPortadaAnterior = 'imagen';
-      quitarPortada = false;
-      if (!archivoPortada.files[0]) cambiarPortada(null);
-    }
-  });
   archivoPortada.addEventListener('change', () => {
     revocarTemporal();
     if (archivoPortada.files[0]) {
