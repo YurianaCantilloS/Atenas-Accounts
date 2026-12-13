@@ -424,10 +424,10 @@ function guardarContra(){
   document.getElementById('c-monto').value = '';
 }
 
-/* ── Cerrar modales al hacer click fuera ─────────────────────── */
+/* Los formularios con datos se cierran con sus propios controles, no por un toque fuera. */
 document.addEventListener('click', (e)=>{
   document.querySelectorAll('.modal-overlay.open').forEach(overlay=>{
-    if(e.target === overlay) overlay.classList.remove('open');
+    if(e.target === overlay && !overlay.hasAttribute('data-no-cerrar-fuera')) overlay.classList.remove('open');
   });
 });
 
