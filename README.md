@@ -2,9 +2,13 @@
 
 Panel de operaciones de Atenas Style Shop. Reúne ventas, compras, inventario, caja, cotizaciones, gastos y seguimiento de contenido.
 
-## Vista del producto
+## Vista previa
 
-Captura sugerida para el repositorio: tablero de ventas e inventario con datos ficticios, en una cuenta de prueba.
+![Atenas Accounts — Dashboard Atenas con datos de ejemplo](vista-previa.svg)
+
+Vista ilustrada del software basada en su interfaz, con datos de ejemplo.
+
+## Arquitectura
 
 ```mermaid
 flowchart LR
