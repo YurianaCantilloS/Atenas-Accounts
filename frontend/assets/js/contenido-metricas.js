@@ -75,7 +75,8 @@ window.contenidoMetricas = (() => {
     $('cont-meta-barra').style.width = `${Math.min(100, porcentaje || 0)}%`;
     $('cont-meta-barra').parentElement.setAttribute('aria-valuenow', String(Math.min(100, porcentaje || 0)));
     $('cont-meta-detalle').textContent = !metaDisponible ? (estadoMetas === 'cargando' ? 'Cargando meta…' : 'No hay datos disponibles.') : porcentaje === null ? 'Agrega una meta para este mes.' : publicados >= meta.meta ? '¡Meta alcanzada!' : `Te ${meta.meta - publicados === 1 ? 'falta' : 'faltan'} ${numero(meta.meta - publicados)} ${meta.meta - publicados === 1 ? 'publicación' : 'publicaciones'} para tu meta.`;
-    $('cont-meta-ayuda').textContent = 'Se cuentan todas las publicaciones según su fecha de publicación.' + (sinFecha ? ` Hay ${numero(sinFecha)} ${sinFecha === 1 ? 'publicación sin fecha' : 'publicaciones sin fecha'}; agrega la fecha para incluirlas.` : '');
+    $('cont-meta-ayuda').textContent = sinFecha ? `Hay ${numero(sinFecha)} ${sinFecha === 1 ? 'publicación sin fecha' : 'publicaciones sin fecha'}; agrega la fecha para incluirlas.` : '';
+    $('cont-meta-ayuda').hidden = sinFecha === 0;
     $('cont-meta-ayuda').dataset.contAdvertencia = String(sinFecha > 0);
 
     $('cont-seguidores-mes').textContent = valido ? `${red === 'instagram' ? 'Instagram' : 'TikTok'} · ${mesNombre(mes)}` : 'Selecciona un mes';
