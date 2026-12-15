@@ -67,15 +67,15 @@ window.contenidoMetricas = (() => {
     mostrarError('cont-meta-error', estadoMetas);
     mostrarError('cont-seguidores-error', estadoSeguidores);
 
-    const videos = valido ? publicaciones.filter(p => p.redes?.includes(red) && p.formato === 'video' && p.estado === 'publicado' && p.fecha?.slice(0, 7) === mes).length : 0;
-    const sinFecha = publicaciones.filter(p => p.redes?.includes(red) && p.formato === 'video' && p.estado === 'publicado' && !p.fecha).length;
-    const porcentaje = meta?.meta > 0 ? Math.round(videos / meta.meta * 100) : null;
-    $('cont-meta-numero').textContent = metaDisponible ? `${numero(videos)} / ${meta?.meta > 0 ? numero(meta.meta) : '—'} videos` : '—';
+    const publicados = valido ? publicaciones.filter(p => p.redes?.includes(red) && p.estado === 'publicado' && p.fecha?.slice(0, 7) === mes).length : 0;
+    const sinFecha = publicaciones.filter(p => p.redes?.includes(red) && p.estado === 'publicado' && !p.fecha).length;
+    const porcentaje = meta?.meta > 0 ? Math.round(publicados / meta.meta * 100) : null;
+    $('cont-meta-numero').textContent = metaDisponible ? `${numero(publicados)} / ${meta?.meta > 0 ? numero(meta.meta) : '—'} publicaciones` : '—';
     $('cont-meta-porcentaje').textContent = porcentaje === null ? 'Sin meta' : `${numero(porcentaje)}%`;
     $('cont-meta-barra').style.width = `${Math.min(100, porcentaje || 0)}%`;
     $('cont-meta-barra').parentElement.setAttribute('aria-valuenow', String(Math.min(100, porcentaje || 0)));
-    $('cont-meta-detalle').textContent = !metaDisponible ? (estadoMetas === 'cargando' ? 'Cargando meta…' : 'No hay datos disponibles.') : porcentaje === null ? 'Agrega una meta para este mes.' : videos >= meta.meta ? '¡Meta alcanzada!' : `Te ${meta.meta - videos === 1 ? 'falta' : 'faltan'} ${numero(meta.meta - videos)} ${meta.meta - videos === 1 ? 'video' : 'videos'} para tu meta.`;
-    $('cont-meta-ayuda').textContent = 'Se cuentan videos publicados según su fecha de publicación.' + (sinFecha ? ` Hay ${numero(sinFecha)} ${sinFecha === 1 ? 'video publicado sin fecha' : 'videos publicados sin fecha'}; agrega la fecha para incluirlos.` : '');
+    $('cont-meta-detalle').textContent = !metaDisponible ? (estadoMetas === 'cargando' ? 'Cargando meta…' : 'No hay datos disponibles.') : porcentaje === null ? 'Agrega una meta para este mes.' : publicados >= meta.meta ? '¡Meta alcanzada!' : `Te ${meta.meta - publicados === 1 ? 'falta' : 'faltan'} ${numero(meta.meta - publicados)} ${meta.meta - publicados === 1 ? 'publicación' : 'publicaciones'} para tu meta.`;
+    $('cont-meta-ayuda').textContent = 'Se cuentan todas las publicaciones según su fecha de publicación.' + (sinFecha ? ` Hay ${numero(sinFecha)} ${sinFecha === 1 ? 'publicación sin fecha' : 'publicaciones sin fecha'}; agrega la fecha para incluirlas.` : '');
     $('cont-meta-ayuda').dataset.contAdvertencia = String(sinFecha > 0);
 
     $('cont-seguidores-mes').textContent = valido ? `${red === 'instagram' ? 'Instagram' : 'TikTok'} · ${mesNombre(mes)}` : 'Selecciona un mes';
